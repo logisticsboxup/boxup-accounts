@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoxUp Accounts</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" defer></script>
+<style>
+:root{--g:#17321f;--g2:#2f6b45;--gold:#c99a2e;--bg:#f4f1e8;--card:#fff;--mu:#5d6b62;--ln:#ebe5d6;--red:#b3261e;--ok:#1e7b3c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:#1d2a22;font-size:14px}
+button,input,select{font-family:inherit;font-size:inherit}
+.top{background:#fffdf7;border-bottom:1px solid var(--ln);padding:10px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:20}
+.top img{height:42px}.top .tt b{font-size:20px;color:var(--g);display:block;line-height:1.1}.top .tt small{color:var(--mu);font-size:12px}
+.top .sp{flex:1}.upd{font-size:12px;color:var(--mu);display:flex;align-items:center;gap:6px}.upd i{width:8px;height:8px;border-radius:50%;background:#bbb;display:inline-block}
+.btn{border:1.5px solid var(--g);background:#fff;color:var(--g);border-radius:9px;padding:7px 13px;font-weight:700;cursor:pointer;white-space:nowrap}.btn:hover{background:#f1efe6}
+.btn.p{background:var(--g);color:#fff}.btn.p:hover{background:#244a30}.btn.gold{border-color:var(--gold);color:#8a6410;background:#fff8e6}.btn.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}.btn.red{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:6px;padding:14px 22px 0}.tabs button{border:0;background:#e7e1d2;color:#5d6b62;padding:9px 16px;border-radius:10px 10px 0 0;font-weight:700;cursor:pointer}.tabs button.on{background:#fff;color:var(--g)}
+.tabs .cnt{display:inline-block;margin-left:6px;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11.5px}
+main{padding:0 22px 30px}.view{background:var(--card);border-radius:0 12px 12px 12px;padding:16px 18px;min-height:300px}.view[hidden]{display:none}
+.banner{margin:12px 22px 0;background:#fff3d6;color:#6b4700;border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center}.banner[hidden]{display:none}
+.cap{font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:.06em;margin:14px 0 8px;text-transform:uppercase}.cap:first-child{margin-top:0}
+h3{margin:0;font-size:17px}
+table{border-collapse:collapse;width:100%}th{background:var(--g);color:#fff;font-size:11.5px;text-align:left;padding:7px 8px;font-weight:700;white-space:nowrap}td{border-bottom:1px solid #eee;padding:7px 8px;font-size:12.8px;vertical-align:top}
+td small,.sm2{display:block;color:#7b857e;font-size:10.8px}td.n,th.n{text-align:right}td.best{background:#e3f1e6;font-weight:800}
+tr.click{cursor:pointer}tr.click:hover td{background:#faf8f1}tr.det td{background:#f7f4ec;font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.k{background:#f7f4ec;border-radius:10px;padding:10px 12px}.k small{color:var(--mu);font-size:11px;font-weight:700;display:block}.k b{display:block;font-size:20px}.k i{font-style:normal;font-size:11px;color:var(--mu);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mb{margin-bottom:10px}
+select,input[type=text],input[type=number],input[type=date],input[type=password],input[type=search]{border:1px solid #d6d0c2;border-radius:8px;padding:6px 9px;background:#fffef8;color:#1d2a22}
+input.in{width:70px;font-weight:700}input.in.w{width:110px}
+.seg{display:inline-flex;border:1.5px solid var(--g);border-radius:9px;overflow:hidden}.seg button{border:0;background:#fff;padding:6px 13px;font-weight:800;cursor:pointer;color:var(--g)}.seg button.on{background:var(--g);color:#fff}
+.lab{font-size:11.5px;font-weight:800;color:var(--mu);margin-left:6px}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:800;white-space:nowrap}.t-ok{background:#e3f1e6;color:var(--ok)}.t-red{background:#fde2e1;color:var(--red)}.t-warn{background:#fff3d6;color:#8a5a00}.t-pur{background:#efe7fb;color:#4a2a99}.t-s{background:#e7eefb;color:#1f4fa8}.t-e{background:#fde8d7;color:#a24b00}.t-gr{background:#eee;color:#555}
+.note{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px}
+.bars{display:flex;gap:12px;align-items:flex-end;height:220px;padding:10px;background:#f7f4ec;border-radius:10px}.bars div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}.bars span{width:38px;background:var(--g2);border-radius:5px 5px 0 0}.bars div.cur span{background:var(--gold)}
+.bar{height:12px;background:var(--g2);border-radius:4px;display:inline-block;vertical-align:middle}
+.side .ci{padding:9px 12px;border-radius:9px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#f7f4ec}.side .ci.on{background:var(--g);color:#fff}.side .ci b{font-size:13px}.side .ci small{display:block;font-size:11px;opacity:.75}.side .ci span{font-weight:900}
+.drop{background:#fff3d6;border:1.5px dashed var(--gold);border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.drop.over{background:#ffe9b0}
+.res{background:#e3f1e6;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.res[hidden]{display:none}
+.step{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3ddcf;font-size:13px}.step.t{font-weight:800;font-size:15px;border:0;border-top:2px solid var(--g);padding-top:7px}
+.qbox{background:#f7f4ec;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.more{text-align:center;margin-top:10px}
+.empty{color:var(--mu);padding:30px;text-align:center}
+/* modal */
+.mod{position:fixed;inset:0;background:rgba(10,20,14,.55);display:flex;align-items:center;justify-content:center;z-index:100}.mod[hidden]{display:none}
+.mbox{background:#fff;border-radius:16px;padding:22px 24px;width:min(560px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}.mbox h3{margin-bottom:6px}.mbox label{display:block;font-size:12px;font-weight:800;color:var(--mu);margin:10px 0 4px}.mbox input,.mbox select{width:100%;padding:9px 11px}
+.err{color:var(--red);font-size:12.5px;font-weight:700;margin-top:8px;min-height:16px}
+/* rate card */
+.rc{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto}.rc[hidden]{display:none}
+.rc .top{background:var(--g);border:0}.rc .top .tt b,.rc .top .tt small{color:#fff}.rc .top .btn{background:transparent;color:#fff;border-color:#fff}.rc .top .btn.gold{color:#f1d58e;border-color:#c99a2e}.rc .top .btn.p{background:#c99a2e;border-color:#c99a2e;color:#17321f}
+.rcb{display:grid;grid-template-columns:250px 1fr;gap:18px;padding:16px 22px}.rcb .card{background:#fff;border-radius:12px;padding:14px 16px}
+.chk{background:#f7f4ec;border-radius:10px;padding:12px}
+.dirty{color:#8a5a00;font-weight:800;font-size:12.5px}
+@media (max-width:900px){.grid2,.grid3,.rcb{grid-template-columns:1fr}.top{flex-wrap:wrap}.tabs{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo-green.png" alt="BoxUp">
+  <div class="tt"><b>Accounts</b><small>Dispatch cost for every courier and box</small></div>
+  <div class="sp"></div>
+  <div class="upd"><i id="dot"></i><span id="upd">Loading…</span></div>
+  <button class="btn sm" id="refBtn" title="Load the latest from the Label Log">&#8635; Refresh</button>
+  <button class="btn" id="xlBtn">&#11123; Export Excel</button>
+  <button class="btn gold" id="rcBtn">&#128274; Rate card</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-v="sum" class="on">Summary &amp; bill check</button>
+  <button data-v="led">Ledger</button>
+  <button data-v="quote">Quote</button>
+  <button data-v="mx">Box price matrix</button>
+  <button data-v="un">Unassigned<span class="cnt" id="unCnt" hidden></span></button>
+</nav>
+<div class="banner" id="banner" hidden></div>
+<main>
+  <section class="view" id="v-sum"></section>
+  <section class="view" id="v-led" hidden></section>
+  <section class="view" id="v-quote" hidden></section>
+  <section class="view" id="v-mx" hidden></section>
+  <section class="view" id="v-un" hidden></section>
+</main>
+
+<div class="rc" id="rc" hidden>
+  <header class="top"><div class="tt"><b>Rate card</b><small id="rcSub">unlocked</small></div><div class="sp"></div><span class="dirty" id="rcDirty"></span>
+    <button class="btn" id="rcBack">&#8592; Back to Accounts</button><button class="btn p" id="rcSave">Save rates</button><button class="btn gold" id="rcLock">&#128275; Lock now</button></header>
+  <div class="rcb"><div class="card side" id="rcSide"></div><div class="card" id="rcMain"></div></div>
+</div>
+
+<div class="mod" id="mod" hidden><div class="mbox" id="mbox"></div></div>
+
+<script>
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycbxkWlpzmubWJwgFQF7cCDAegDHDFpst-j2AnoLVrk3rVnZL9CuOukEIC_GR43gUlL7e/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[₹,\s]/g, '')); return isNaN(n) ? 0 : n; };
+const R = n => (n == null || isNaN(n)) ? '—' : '₹' + Math.round(n).toLocaleString('en-IN');
+const kgT = n => (n == null || !n) ? '—' : (Math.round(n * 100) / 100) + ' kg';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mKey = ts => dKey(ts).slice(0, 7);
+const mLabel = k => k ? MON[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4) : 'All time';
+const dLabel = ts => { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + ' ' + MON[d.getMonth()]; };
+const post = body => fetch(API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action:'acct' }, body)) }).then(r => r.json());
+
+/* ---------- boxes (same as the Label Generator) ---------- */
+const BOXES = [['10×10 · 1',29.5,29,12.4],['10×10 · 2',29.5,29,24],['10×10 · 3',29.5,29,36],['10×10 · 5',33.5,32,61.5],['10×10 · 10',30.5,58,60],
+  ['7×7 · 1',22,22,12.5],['7×7 · 2',22,22,24],['7×7 · 5',22,22,57],['7×7 · 10',40.5,22,57.5],['12×12 · 1',34.2,35,14],['12×12 · 2',34,34,29],['12×12 · 8',68,37.5,51]];
+const boxOpts = sel => BOXES.map(b => `<option${b[0] === sel ? ' selected' : ''}>${b[0]}</option>`).join('');
+const boxObj = (t, n) => { const b = BOXES.find(x => x[0] === t); return b ? { t: b[0], l: b[1], b: b[2], h: b[3], n: n || 1 } : null; };
+const boxTxt = bs => (bs || []).map(b => `${String(b.t || 'Box').replace(/Cargo /, '')} × ${b.n || 1}`).join(', ');
+
+/* ---------- rate card (defaults are empty: you type the real rates) ---------- */
+const ZK = { bs:'Bangalore STD', be:'Bangalore EXP', os:'Outstation STD', oe:'Outstation EXP' };
+function blankKg(s, e){ return { r:{ bs:'', be:'', os:'', oe:'' }, mc:{ bs:'', be:'', os:'', oe:'' }, tat:{ bs:'', be:'', os:'', oe:'' }, dv:{ s: s || 4400, e: e || 5000 }, mn:{ s:0.5, e:0.5 }, rd:0.5, wt:'box', f:'', d:'', g:18 }; }
+function defRates(){ return { v:1,
+  kg:{ 'Shree Anjani':blankKg(), 'Shree Maruthi':blankKg(), 'Mark Express':blankKg(4500, 4500), 'DTDC':blankKg(), 'The Professional':blankKg(), 'Blue Dart':blankKg() },
+  sr:{ first:{ b:'', m:'', o:'' }, add:{ b:'', m:'', o:'' }, dv:5000, mn:0.5, g:18, actual:true },
+  porter:{ est:'' }, inhouse:{ trip:'', split:true },
+  zones:{ blr:'560, 562', metro:'110, 120, 121, 122, 201, 400, 401, 600, 700, 500, 411' },
+  modes:{ 'Air Shipping':'e', 'Air':'e', 'Surface Shipping':'s', 'Express Ground':'s' }, defMode:'s' }; }
+let RATES = defRates();
+function mergeRates(r){
+  const d = defRates(); if(!r || typeof r !== 'object') return d;
+  const o = Object.assign(d, r);
+  o.kg = r.kg && typeof r.kg === 'object' ? r.kg : d.kg;
+  Object.keys(o.kg).forEach(k => { const b = blankKg(); const c = o.kg[k] || {}; o.kg[k] = Object.assign(b, c, { r:Object.assign(b.r, c.r), mc:Object.assign(b.mc, c.mc), tat:Object.assign(b.tat, c.tat), dv:Object.assign(b.dv, c.dv), mn:Object.assign(b.mn, c.mn) }); });
+  ['sr','porter','inhouse','zones','modes'].forEach(k => { o[k] = Object.assign(defRates()[k], r[k] || {}); });
+  if(r.sr){ o.sr.first = Object.assign({ b:'', m:'', o:'' }, r.sr.first); o.sr.add = Object.assign({ b:'', m:'', o:'' }, r.sr.add); }
+  return o;
+}
+const prefixes = s => String(s || '').split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+function zoneOf(pin){ pin = String(pin || '').replace(/\D/g, ''); if(pin.length < 6) return ''; if(prefixes(RATES.zones.blr).some(p => pin.startsWith(p))) return 'b'; if(prefixes(RATES.zones.metro).some(p => pin.startsWith(p))) return 'm'; return 'o'; }
+const ZN = { b:'Bangalore', m:'Metro', o:'Outstation', '':'—' };
+function modeOf(m){ const k = Object.keys(RATES.modes).find(x => x.toLowerCase() === String(m || '').trim().toLowerCase()); return k ? RATES.modes[k] : RATES.defMode; }
+const MN = { s:'STD', e:'EXP' };
+
+/* ---------- pricing ---------- */
+const vol = (b, dv) => (num(b.l) * num(b.b) * num(b.h)) / (num(dv) || 5000);
+function calcKg(c, boxes, z, m){
+  const k = RATES.kg[c]; if(!k) return { miss:'no rate card' };
+  const zz = z === 'b' ? 'b' : 'o', key = zz + m, rate = num(k.r[key]);
+  if(!(rate > 0)) return { miss:'rate not set (' + ZK[key] + ')' };
+  const dv = num(k.dv[m]) || 5000, mn = num(k.mn[m]) || 0.5, rd = num(k.rd) || 0.5, mc = num(k.mc[key]);
+  const up = x => Math.ceil(x / rd - 1e-9) * rd;
+  let kg = 0, fr = 0, vk = 0;
+  if(k.wt === 'sum'){ boxes.forEach(b => vk += vol(b, dv) * (b.n || 1)); kg = up(Math.max(mn, vk)); fr = Math.max(kg * rate, mc); }
+  else boxes.forEach(b => { const v1 = vol(b, dv), kk = up(Math.max(mn, v1)); vk += v1 * (b.n || 1); kg += kk * (b.n || 1); fr += Math.max(kk * rate, mc) * (b.n || 1); });
+  const fu = fr * num(k.f) / 100, dk = num(k.d), gst = (fr + fu + dk) * (num(k.g) || 0) / 100;
+  return { tot: fr + fu + dk + gst, kg, vk, fr, fu, dk, gst, rate, dv, src:'calc', key };
+}
+function calcSR(boxes, z){
+  const s = RATES.sr, f = num(s.first[z || 'o']), a = num(s.add[z || 'o']);
+  if(!(f > 0)) return { miss:'Shiprocket rate not set (' + ZN[z || 'o'] + ')' };
+  const up = x => Math.ceil(x / 0.5 - 1e-9) * 0.5;
+  let kg = 0, fr = 0, vk = 0;
+  boxes.forEach(b => { const v1 = vol(b, s.dv), kk = up(Math.max(num(s.mn) || 0.5, v1)); vk += v1 * (b.n || 1); kg += kk * (b.n || 1); fr += (f + Math.max(0, kk / 0.5 - 1) * a) * (b.n || 1); });
+  const gst = fr * (num(s.g) || 0) / 100;
+  return { tot: fr + gst, kg, vk, fr, fu:0, dk:0, gst, src:'calc' };
+}
+function priceOf(o){
+  if(o.ch != null && !isNaN(o.ch)) return { tot: o.ch, kg: o.kg || 0, src: o.src || 'manual' };
+  const c = o.c;
+  if(c === 'Store Pickup') return { tot:0, src:'free' };
+  if(c === 'Shiprocket'){
+    if(o.sr && o.sr.rate > 0 && RATES.sr.actual !== false) return { tot:o.sr.rate, kg:o.sr.kg, src:'sr' };
+    if(!o.boxes) return { miss:'box' };
+    return calcSR(o.boxes, o.z || 'o');
+  }
+  if(c === 'Porter'){ const e = num(RATES.porter.est); return e > 0 ? { tot:e, src:'est' } : { miss:'Porter fare' }; }
+  if(c === 'In-house'){ const t = num(RATES.inhouse.trip); if(!(t > 0)) return { miss:'trip cost' }; return { tot: RATES.inhouse.split ? t / (IHDAY[o.day] || 1) : t, src:'trip' }; }
+  if(!RATES.kg[c]) return { miss:'no rate card' };
+  if(!o.boxes || !o.boxes.length) return { miss:'box' };
+  if(!o.z) return { miss:'pincode' };
+  return calcKg(c, o.boxes, o.z, o.m);
+}
+const SRC = { calc:['calc','t-ok'], bill:['bill','t-pur'], sr:['SR actual','t-pur'], manual:['typed','t-gr'], est:['estimate','t-warn'], trip:['trip split','t-warn'], free:['free','t-gr'] };
+const srcTag = s => { const x = SRC[s] || [s || '—', 't-gr']; return `<span class="tag ${x[1]}">${esc(x[0])}</span>`; };
+
+/* ---------- data ---------- */
+let RAW = [], ROWS = [], PAYS = [], IHDAY = {}, META = { at:'', hasPass:false }, DUPS = 0;
+function canon(r){
+  const c = String(r.cr || '').toLowerCase();
+  if(r.sp || /store\s*pick/.test(c)) return 'Store Pickup';
+  if(r.sr) return 'Shiprocket';
+  if(/anjani/.test(c)) return 'Shree Anjani'; if(/maruth|maruti/.test(c)) return 'Shree Maruthi'; if(/mark/.test(c)) return 'Mark Express';
+  if(/dtdc/.test(c)) return 'DTDC'; if(/professional/.test(c)) return 'The Professional'; if(/blue\s*dart/.test(c)) return 'Blue Dart';
+  if(/porter/.test(c)) return 'Porter'; if(/in.?house/.test(c)) return 'In-house'; if(/jabbar/.test(c)) return 'Jabbar Travellers';
+  if(!c || /no courier/.test(c)) return '(no courier)';
+  return String(r.cr).trim();
+}
+function build(){
+  // a reprint of the same order (same ID, person, courier, AWB) is counted once: the latest print
+  const seen = {}; DUPS = 0;
+  const list = RAW.map(r => Object.assign({}, r, { c: canon(r) })).sort((a, b) => b.ts - a.ts);
+  ROWS = [];
+  list.forEach(o => {
+    const key = [o.oid.toLowerCase(), String(o.name).toLowerCase().trim(), o.c, String(o.awb).trim()].join('|');
+    if(seen[key]){ DUPS++; return; } seen[key] = 1;
+    o.z = zoneOf(o.pin); o.m = modeOf(o.mode); o.day = dKey(o.ts || 0); o.mk = mKey(o.ts || 0);
+    o.client = (o.sc || o.co || '').trim() || '(no company)';
+    o.boxN = o.boxes ? o.boxes.reduce((s, b) => s + (b.n || 1), 0) : (o.pk || 1);
+    ROWS.push(o);
+  });
+  IHDAY = {}; ROWS.forEach(o => { if(o.c === 'In-house' && o.ch == null) IHDAY[o.day] = (IHDAY[o.day] || 0) + 1; });
+  ROWS.forEach(o => { o.p = priceOf(o); });
+}
+const CACHE = 'boxup.acct.cache';
+function apply(d){
+  RAW = d.rows || []; PAYS = d.pays || [];
+  META = { at: (d.rates && d.rates.at) || '', hasPass: !!(d.rates && d.rates.hasPass) };
+  if(!RC_DIRTY) RATES = mergeRates(d.rates && d.rates.rates);
+  build(); renderAll();
+}
+async function load(){
+  $('upd').textContent = RAW.length ? 'Refreshing…' : 'Loading the Label Log…'; $('dot').style.background = '#E0A43A';
+  try{
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
+    let d; try{ d = await fetch(API + '?action=acct&t=' + Date.now(), { signal: ac.signal }).then(r => r.json()); } finally { clearTimeout(tm); }
+    if(!d || !d.ok) throw new Error((d && d.error) || 'Could not read the Label Log');
+    apply(d);
+    try{ localStorage.setItem(CACHE, JSON.stringify(d)); }catch(e){ try{ localStorage.removeItem(CACHE); }catch(e2){} }
+    $('dot').style.background = '#2E7D32';
+    $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' }) + ' · ' + ROWS.length.toLocaleString('en-IN') + ' dispatches';
+  }catch(e){
+    $('dot').style.background = '#c0392b';
+    $('upd').textContent = RAW.length ? 'Showing saved data · could not refresh' : 'Could not load: ' + (e.name === 'AbortError' ? 'the Google Sheet is slow, try Refresh' : e.message);
+  }
+}
+$('refBtn').onclick = load;
+
+/* ---------- tabs ---------- */
+let VIEW = 'sum';
+$('tabs').onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return; VIEW = b.dataset.v; [...$('tabs').children].forEach(x => x.classList.toggle('on', x === b)); ['sum','led','quote','mx','un'].forEach(v => $('v-' + v).hidden = v !== VIEW); renderView(); };
+function renderAll(){
+  const un = ROWS.filter(o => o.p.miss).length;
+  $('unCnt').hidden = !un; $('unCnt').textContent = un.toLocaleString('en-IN');
+  const noRates = !Object.values(RATES.kg).some(k => Object.values(k.r).some(v => num(v) > 0));
+  $('banner').hidden = !noRates;
+  $('banner').innerHTML = noRates ? '&#9888; No courier rates yet, so most dispatches show as <b>Unassigned</b>. Open <b>&#128274; Rate card</b> (top right) and type the per-kg rates.' : '';
+  renderView();
+}
+function renderView(){ ({ sum:rSum, led:rLed, quote:rQuote, mx:rMx, un:rUn })[VIEW](); }
+function months(){ return [...new Set(ROWS.map(o => o.mk))].filter(k => k && k > '2000').sort().reverse(); }
+const monthSel = (id, val, all) => `<select id="${id}">${all ? `<option value="">All time</option>` : ''}${months().map(m => `<option value="${m}"${m === val ? ' selected' : ''}>${mLabel(m)}</option>`).join('')}</select>`;
+const COURIERS = () => [...new Set(ROWS.map(o => o.c))].sort((a, b) => a.localeCompare(b));
+
+/* =================== 1. SUMMARY =================== */
+let SUM_M = '';
+function rSum(){
+  const ms = months(); if(!SUM_M) SUM_M = ms[0] || '';
+  const inM = o => !SUM_M || o.mk === SUM_M;
+  const rows = ROWS.filter(inM);
+  const by = {};
+  rows.forEach(o => { const b = by[o.c] = by[o.c] || { c:o.c, n:0, bx:0, tot:0, bill:0, est:0, miss:0 }; b.n++; b.bx += o.boxN; if(o.p.miss) b.miss++; else { b.tot += o.p.tot; if(o.p.src === 'bill') b.bill += o.p.tot; else if(o.p.src !== 'free') b.est += o.p.tot; } });
+  const payIn = c => PAYS.filter(p => p.courier === c && (!SUM_M || p.date.slice(0, 7) === SUM_M)).reduce((s, p) => s + p.amount, 0);
+  const balAll = c => ROWS.filter(o => o.c === c && !o.p.miss).reduce((s, o) => s + o.p.tot, 0) - PAYS.filter(p => p.courier === c).reduce((s, p) => s + p.amount, 0);
+  const list = Object.values(by).sort((a, b) => b.tot - a.tot), mx = Math.max(1, ...list.map(x => x.tot));
+  const T = list.reduce((a, x) => ({ n:a.n + x.n, bx:a.bx + x.bx, tot:a.tot + x.tot, miss:a.miss + x.miss }), { n:0, bx:0, tot:0, miss:0 });
+  const zm = {}; rows.filter(o => !o.p.miss && o.p.tot > 0).forEach(o => { const k = (o.c === 'Shiprocket' ? ZN[o.z || 'o'] + ' (Shiprocket)' : ['Porter','In-house'].includes(o.c) ? o.c : ZN[o.z] + ' · ' + MN[o.m]); const x = zm[k] = zm[k] || { n:0, bx:0, tot:0 }; x.n++; x.bx += o.boxN; x.tot += o.p.tot; });
+  const co = {}; rows.filter(o => !o.p.miss).forEach(o => { const x = co[o.client] = co[o.client] || { n:0, bx:0, tot:0 }; x.n++; x.bx += o.boxN; x.tot += o.p.tot; });
+  const last6 = ms.slice(0, 6).reverse().map(m => ({ m, t: ROWS.filter(o => o.mk === m && !o.p.miss).reduce((s, o) => s + o.p.tot, 0) })); const m6 = Math.max(1, ...last6.map(x => x.t));
+  const payRows = PAYS.filter(p => !SUM_M || p.date.slice(0, 7) === SUM_M).sort((a, b) => b.date.localeCompare(a.date));
+  $('v-sum').innerHTML = `
+  <div class="row mb"><h3>Summary</h3><span class="lab">MONTH</span>${monthSel('sumM', SUM_M, true)}<div style="flex:1"></div><button class="btn" id="payBtn">+ Record payment</button><button class="btn p" id="sumXl">&#11123; Ledger Excel</button></div>
+  <div class="kpis"><div class="k"><small>Spend ${esc(mLabel(SUM_M))}</small><b>${R(T.tot)}</b></div><div class="k"><small>Dispatches</small><b>${T.n.toLocaleString('en-IN')}</b></div><div class="k"><small>Boxes</small><b>${T.bx.toLocaleString('en-IN')}</b></div><div class="k"><small>Avg / box</small><b>${T.bx ? R(T.tot / T.bx) : '—'}</b></div><div class="k"><small>Not priced yet</small><b style="color:var(--red)">${T.miss.toLocaleString('en-IN')}</b><i>see Unassigned</i></div><div class="k"><small>Paid ${esc(mLabel(SUM_M))}</small><b>${R(payRows.reduce((s, p) => s + p.amount, 0))}</b></div></div>
+  <div class="cap">A · By courier and bill check</div>
+  <table><tr><th>Courier</th><th class="n">Orders</th><th class="n">Boxes</th><th class="n">Our ledger</th><th></th><th class="n">From courier bill</th><th class="n">Estimated</th><th class="n">Not priced</th><th class="n">Paid (month)</th><th class="n">Balance (all time)</th></tr>
+  ${list.map(x => `<tr><td><b>${esc(x.c)}</b></td><td class="n">${x.n}</td><td class="n">${x.bx}</td><td class="n"><b>${R(x.tot)}</b></td><td><span class="bar" style="width:${Math.round(140 * x.tot / mx)}px"></span></td><td class="n">${x.bill ? R(x.bill) : '—'}</td><td class="n">${x.est ? R(x.est) : '—'}</td><td class="n">${x.miss ? `<span class="tag t-red">${x.miss}</span>` : '—'}</td><td class="n">${R(payIn(x.c))}</td><td class="n"><b>${R(balAll(x.c))}</b></td></tr>`).join('') || '<tr><td colspan="10" class="empty">No dispatches in this month.</td></tr>'}
+  <tr style="background:#f7f4ec;font-weight:800"><td>Total</td><td class="n">${T.n}</td><td class="n">${T.bx}</td><td class="n">${R(T.tot)}</td><td colspan="6"></td></tr></table>
+  <div class="note">"From courier bill" = charges filled by uploading the courier's bill (Unassigned tab). "Estimated" = worked out from the rate card. Balance = all charges so far minus all payments recorded.</div>
+  <div class="grid3" style="margin-top:6px">
+   <div><div class="cap">B · Payments ${esc(mLabel(SUM_M))}</div><table><tr><th>Date</th><th>Courier</th><th class="n">Amount</th><th>Ref / UTR</th><th></th></tr>${payRows.map(p => `<tr><td>${esc(p.date)}</td><td>${esc(p.courier)}</td><td class="n"><b>${R(p.amount)}</b></td><td>${esc(p.ref)}<small>${esc(p.note)}</small></td><td><button class="btn sm red" data-del="${esc(p.id)}">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty" style="padding:14px">No payments recorded.</td></tr>'}</table></div>
+   <div><div class="cap">C · By zone and mode</div><table><tr><th>Zone · mode</th><th class="n">Orders</th><th class="n">Boxes</th><th class="n">Spend</th></tr>${Object.entries(zm).sort((a, b) => b[1].tot - a[1].tot).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n">${x.n}</td><td class="n">${x.bx}</td><td class="n"><b>${R(x.tot)}</b></td></tr>`).join('') || '<tr><td colspan="4" class="empty" style="padding:14px">—</td></tr>'}</table>
+     <div class="cap">D · Top companies</div><table><tr><th>Company</th><th class="n">Boxes</th><th class="n">Shipping</th></tr>${Object.entries(co).sort((a, b) => b[1].tot - a[1].tot).slice(0, 12).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n">${x.bx}</td><td class="n"><b>${R(x.tot)}</b></td></tr>`).join('')}</table></div>
+   <div><div class="cap">E · Last 6 months</div><div class="bars">${last6.map(x => `<div class="${x.m === SUM_M ? 'cur' : ''}"><b>${R(x.t)}</b><span style="height:${Math.max(3, Math.round(160 * x.t / m6))}px"></span>${mLabel(x.m).slice(0, 3)}</div>`).join('')}</div></div>
+  </div>`;
+  $('sumM').onchange = e => { SUM_M = e.target.value; rSum(); };
+  $('payBtn').onclick = payModal;
+  $('sumXl').onclick = () => exportLedger(SUM_M);
+  $('v-sum').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if(!confirm('Delete this payment entry?')) return; b.disabled = true; const r = await post({ op:'pay', del:b.dataset.del }).catch(() => null); if(r && r.ok){ PAYS = PAYS.filter(p => p.id !== b.dataset.del); rSum(); } else { alert('Could not delete.'); b.disabled = false; } });
+}
+function payModal(){
+  const cs = COURIERS().filter(c => !['Store Pickup','(no courier)'].includes(c));
+  modal(`<h3>Record payment to a courier</h3><div class="note" style="margin-top:0">Shows as a credit in that courier's ledger.</div>
+   <label>Courier</label><select id="pyC">${cs.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+   <label>Amount ₹</label><input type="text" id="pyA" inputmode="decimal">
+   <label>Date</label><input type="date" id="pyD" value="${dKey(Date.now())}">
+   <label>Ref / UTR</label><input type="text" id="pyR"><label>Note</label><input type="text" id="pyN">
+   <div class="err" id="pyE"></div><div class="row" style="margin-top:10px"><button class="btn p" id="pyS">Save payment</button><button class="btn" data-close>Cancel</button></div>`);
+  $('pyS').onclick = async () => {
+    const a = num($('pyA').value); if(!(a > 0)){ $('pyE').textContent = 'Type the amount.'; return; }
+    $('pyS').disabled = true; $('pyE').textContent = '';
+    const r = await post({ op:'pay', courier:$('pyC').value, amount:a, date:$('pyD').value, ref:$('pyR').value, note:$('pyN').value }).catch(() => null);
+    if(r && r.ok){ PAYS.push({ date:$('pyD').value, courier:$('pyC').value, amount:a, ref:$('pyR').value, note:$('pyN').value, id:r.id }); closeModal(); rSum(); }
+    else { $('pyE').textContent = (r && r.error) || 'Could not save. Check the internet.'; $('pyS').disabled = false; }
+  };
+}
+
+/* =================== 2. LEDGER =================== */
+const LF = { m:'', c:'', co:'', z:'', md:'', st:'', q:'' }; let LED_N = 200, LED_OPEN = null;
+function ledRows(){
+  const q = LF.q.trim().toLowerCase();
+  return ROWS.filter(o => (!LF.m || o.mk === LF.m) && (!LF.c || o.c === LF.c) && (!LF.co || o.client === LF.co) && (!LF.z || o.z === LF.z) && (!LF.md || (o.m === LF.md && !['Porter','In-house','Store Pickup','Shiprocket'].includes(o.c)))
+    && (!LF.st || (LF.st === 'miss' ? !!o.p.miss : LF.st === 'calc' ? (!o.p.miss && o.p.src === 'calc') : (!o.p.miss && o.p.src === LF.st)))
+    && (!q || (o.oid + ' ' + o.awb + ' ' + o.name + ' ' + o.client + ' ' + o.city + ' ' + o.pin).toLowerCase().includes(q)));
+}
+function rLed(){
+  if(!LF.m && LF.m !== null){ LF.m = months()[0] || ''; }
+  const rows = ledRows(), pr = rows.filter(o => !o.p.miss);
+  const tot = pr.reduce((s, o) => s + o.p.tot, 0), bx = pr.reduce((s, o) => s + o.boxN, 0);
+  const kgRows = pr.filter(o => RATES.kg[o.c]); const sN = kgRows.filter(o => o.m === 's').length;
+  const cos = [...new Set(ROWS.map(o => o.client))].sort((a, b) => a.localeCompare(b));
+  const sel = (id, v, opts, all) => `<select id="${id}"><option value="">${all}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  $('v-led').innerHTML = `
+  <div class="kpis"><div class="k"><small>Spend</small><b>${R(tot)}</b><i>${esc(mLabel(LF.m))}</i></div><div class="k"><small>Dispatches</small><b>${rows.length.toLocaleString('en-IN')}</b></div><div class="k"><small>Boxes (priced)</small><b>${bx.toLocaleString('en-IN')}</b></div><div class="k"><small>Avg / box</small><b>${bx ? R(tot / bx) : '—'}</b></div><div class="k"><small>STD / EXP</small><b>${kgRows.length ? Math.round(100 * sN / kgRows.length) + ' / ' + (100 - Math.round(100 * sN / kgRows.length)) : '—'}</b><i>% of courier orders</i></div><div class="k"><small>Not priced</small><b style="color:var(--red)">${(rows.length - pr.length).toLocaleString('en-IN')}</b><i>box / rate / pincode missing</i></div></div>
+  <div class="row mb">${monthSel('lfM', LF.m, true)}${sel('lfC', LF.c, COURIERS().map(c => [c, c]), 'All couriers')}${sel('lfCo', LF.co, cos.map(c => [c, c]), 'All companies')}${sel('lfZ', LF.z, [['b','Bangalore'],['m','Metro'],['o','Outstation']], 'Zone: all')}${sel('lfMd', LF.md, [['s','STD'],['e','EXP']], 'Mode: all')}${sel('lfSt', LF.st, [['calc','Calculated'],['bill','From bill'],['sr','Shiprocket actual'],['manual','Typed'],['est','Estimate'],['trip','Trip split'],['miss','Not priced']], 'Source: all')}
+   <input type="search" id="lfQ" placeholder="Search order ID, AWB, name, company…" value="${esc(LF.q)}" style="width:250px"><div style="flex:1"></div>
+   <button class="btn" id="ledFreeze" title="Write the calculated prices into the Label Log, so later rate changes do not change them">Save calculated as final</button><button class="btn p" id="ledXl">&#11123; Ledger Excel</button></div>
+  <table><tr><th>Date</th><th>Order ID</th><th>Company</th><th>Courier · mode</th><th>Pincode / zone</th><th>Box × qty</th><th class="n">Chg kg</th><th class="n">Freight</th><th class="n">Fuel + docket</th><th class="n">GST</th><th class="n">Total</th><th>Source</th><th>Status</th></tr>
+  ${rows.slice(0, LED_N).map(o => ledRow(o)).join('') || '<tr><td colspan="13" class="empty">Nothing matches.</td></tr>'}</table>
+  ${rows.length > LED_N ? `<div class="more"><button class="btn" id="ledMore">Show more (${(rows.length - LED_N).toLocaleString('en-IN')} left)</button></div>` : ''}
+  <div class="note">Rows come from the Label Log. A reprint of the same order is counted once${DUPS ? ` (${DUPS.toLocaleString('en-IN')} reprints skipped)` : ''}. Zone from pincode, mode from "Mode of shipping" (set in Rate card → Zones &amp; modes). Click a row for the breakdown.</div>`;
+  const re = () => { LED_N = 200; rLed(); };
+  $('lfM').onchange = e => { LF.m = e.target.value || null; re(); };
+  $('lfC').onchange = e => { LF.c = e.target.value; re(); }; $('lfCo').onchange = e => { LF.co = e.target.value; re(); };
+  $('lfZ').onchange = e => { LF.z = e.target.value; re(); }; $('lfMd').onchange = e => { LF.md = e.target.value; re(); }; $('lfSt').onchange = e => { LF.st = e.target.value; re(); };
+  let qt; $('lfQ').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { LF.q = e.target.value; LED_N = 200; rLed(); const q = $('lfQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 300); };
+  if($('ledMore')) $('ledMore').onclick = () => { LED_N += 300; rLed(); };
+  $('ledXl').onclick = () => exportLedger(LF.m || '');
+  $('ledFreeze').onclick = freezeModal;
+  $('v-led').querySelectorAll('tr[data-n]').forEach(tr => tr.onclick = () => { LED_OPEN = LED_OPEN === tr.dataset.n ? null : tr.dataset.n; rLed(); });
+}
+function ledRow(o){
+  const p = o.p, mt = (RATES.kg[o.c] && !p.miss) || (RATES.kg[o.c] && p.miss) ? ` <span class="tag t-${o.m}">${MN[o.m]}</span>` : '';
+  const k = String(o.n);
+  let h = `<tr class="click" data-n="${k}"><td>${dLabel(o.ts)}</td><td><b>${esc(o.oid)}</b></td><td>${esc(o.client)}<small>${esc(o.name)}</small></td><td>${esc(o.c)}${mt}<small>${esc(o.awb || (o.c === 'Porter' || o.c === 'In-house' ? o.veh : '') || '')}</small></td><td>${esc(o.pin || '—')}<small>${esc(o.city || '')}${o.z ? ' · ' + ZN[o.z] : ''}</small></td>
+   <td>${o.boxes ? esc(boxTxt(o.boxes)) : '<span class="tag t-red">BOX MISSING</span>'}</td><td class="n">${p.kg ? p.kg : '—'}</td><td class="n">${p.fr != null ? R(p.fr) : '—'}</td><td class="n">${p.fu != null && (p.fu || p.dk) ? R(p.fu + p.dk) : '—'}</td><td class="n">${p.gst ? R(p.gst) : '—'}</td>
+   <td class="n"><b>${p.miss ? '—' : R(p.tot)}</b></td><td>${p.miss ? `<span class="tag t-red">${esc(p.miss.toUpperCase())}</span>` : srcTag(p.src)}</td><td>${esc(o.ds || o.os || '')}</td></tr>`;
+  if(LED_OPEN === k) h += `<tr class="det"><td colspan="13">${breakdown(o)}</td></tr>`;
+  return h;
+}
+function breakdown(o){
+  const p = o.p;
+  if(p.miss) return `<b>${esc(o.oid)}</b> is not priced: <b>${esc(p.miss)}</b>. Fix it in the Unassigned tab${p.miss.startsWith('rate') || p.miss.includes('rate card') ? ', or add the rate in the Rate card' : ''}.`;
+  if(p.src === 'calc' && RATES.kg[o.c]) return `<b>${esc(o.oid)}</b> · ${esc(o.c)} ${MN[o.m]} · ${ZN[o.z]} · ${esc(boxTxt(o.boxes))} → volume ${(Math.round(p.vk * 100) / 100)} kg (÷${p.dv}) → charged <b>${p.kg} kg</b> × ₹${p.rate} = ${R(p.fr)} · fuel ${R(p.fu)} · docket ${R(p.dk)} · GST ${R(p.gst)} = <b>${R(p.tot)}</b>`;
+  if(p.src === 'calc') return `<b>${esc(o.oid)}</b> · Shiprocket ${ZN[o.z || 'o']} estimate · ${esc(boxTxt(o.boxes))} → ${p.kg} kg → freight ${R(p.fr)} + GST ${R(p.gst)} = <b>${R(p.tot)}</b>`;
+  if(p.src === 'sr') return `<b>${esc(o.oid)}</b> · Shiprocket ${esc(o.sr.svc)} · charge shown at booking ${R(p.tot)}${p.kg ? ' · ' + p.kg + ' kg' : ''}`;
+  if(p.src === 'trip') return `<b>${esc(o.oid)}</b> · In-house trip ${R(num(RATES.inhouse.trip))} shared by ${IHDAY[o.day] || 1} In-house orders on ${esc(o.day)} = <b>${R(p.tot)}</b>`;
+  if(p.src === 'bill') return `<b>${esc(o.oid)}</b> · charge from the courier bill: <b>${R(p.tot)}</b>${o.kg ? ' · ' + o.kg + ' kg' : ''}${o.note ? ' · ' + esc(o.note) : ''}`;
+  return `<b>${esc(o.oid)}</b> · ${srcTag(p.src)} ${R(p.tot)}${o.note ? ' · ' + esc(o.note) : ''}`;
+}
+function freezeModal(){
+  const rows = ledRows().filter(o => !o.p.miss && o.p.src === 'calc');
+  if(!rows.length){ alert('No calculated prices in this view.'); return; }
+  modal(`<h3>Save ${rows.length.toLocaleString('en-IN')} calculated prices as final?</h3><div class="note" style="margin-top:0">The price of each order in this view (filters as shown) is written into the Label Log ("Acct Charge"). After that, changing the rate card does not change these orders. Total ${R(rows.reduce((s, o) => s + o.p.tot, 0))}.</div><div class="err" id="fzE"></div><div class="row" style="margin-top:10px"><button class="btn p" id="fzS">Save as final</button><button class="btn" data-close>Cancel</button></div>`);
+  $('fzS').onclick = async () => {
+    $('fzS').disabled = true;
+    const items = rows.map(o => ({ n:o.n, oid:o.oid, ch: Math.round(o.p.tot * 100) / 100, src:'calc', kg:o.p.kg || '' }));
+    const r = await saveItems(items, m => $('fzE').textContent = m);
+    if(r){ closeModal(); toast(r + ' prices saved'); }
+    else $('fzS').disabled = false;
+  };
+}
+async function saveItems(items, say){
+  let done = 0;
+  for(let i = 0; i < items.length; i += 150){
+    say && say('Saving ' + Math.min(items.length, i + 150) + ' of ' + items.length + '…');
+    const part = items.slice(i, i + 150);
+    const r = await post({ op:'set', items:part }).catch(() => null);
+    if(!r || !r.ok){ say && say((r && r.error) || 'Could not save. Check the internet and try again.'); return 0; }
+    done += r.done;
+    part.forEach(it => { const o = RAW.find(x => x.n === it.n && x.oid === it.oid); if(!o) return; if(it.boxes !== undefined) o.boxes = it.boxes; if(it.ch !== undefined) o.ch = it.ch === '' ? null : it.ch; if(it.src !== undefined) o.src = it.src; if(it.kg !== undefined) o.kg = it.kg; if(it.note !== undefined) o.note = it.note; });
+  }
+  build(); renderAll();
+  return done || items.length;
+}
+
+/* =================== 3. QUOTE =================== */
+const QT = { pin:'', rows:[['10×10 · 1', 1]], mode:'both', open:'' };
+function rQuote(){
+  const z = zoneOf(QT.pin), boxes = QT.rows.map(r => boxObj(r[0], r[1]) || null).filter(Boolean);
+  let res = [];
+  if(z && boxes.length){
+    Object.keys(RATES.kg).forEach(c => ['s','e'].forEach(m => { if(QT.mode !== 'both' && QT.mode !== m) return; const p = calcKg(c, boxes, z, m); if(!p.miss) res.push({ c, m, p, tat: RATES.kg[c].tat[(z === 'b' ? 'b' : 'o') + m] }); }));
+    const s = calcSR(boxes, z); if(!s.miss) res.push({ c:'Shiprocket', m:'', p:s, tat:'' });
+    if(z === 'b'){ const pe = num(RATES.porter.est); if(pe > 0) res.push({ c:'Porter', m:'', p:{ tot:pe, src:'est' }, tat:'same day' }); const ih = num(RATES.inhouse.trip); if(ih > 0) res.push({ c:'In-house', m:'', p:{ tot:ih, src:'trip' }, tat:'same day' }); }
+    res.sort((a, b) => a.p.tot - b.p.tot);
+  }
+  const best = res[0], open = res.find(r => r.c + r.m === QT.open) || best;
+  $('v-quote').innerHTML = `<div class="grid2" style="grid-template-columns:380px 1fr">
+   <div><h3>Quote</h3><div class="note" style="margin-top:2px">What will this shipment cost with each courier?</div>
+    <div class="cap">Destination pincode</div><input type="text" id="qPin" inputmode="numeric" maxlength="6" value="${esc(QT.pin)}" placeholder="e.g. 600017" style="width:140px;font-weight:800;font-size:16px"> <b style="margin-left:8px">${QT.pin.length === 6 ? (z ? ZN[z] : '') : ''}</b>
+    <div class="cap">Boxes</div><table><tr><th>Box</th><th>No. of boxes</th><th></th></tr>${QT.rows.map((r, i) => `<tr><td><select data-qb="${i}">${boxOpts(r[0])}</select></td><td><input type="number" min="1" class="in" data-qn="${i}" value="${r[1]}"></td><td><button class="btn sm red" data-qx="${i}">✕</button></td></tr>`).join('')}</table>
+    <button class="btn sm" id="qAdd" style="margin-top:8px">+ Add box</button>
+    <div class="cap">Mode</div><div class="seg" id="qMode">${[['both','STD + EXP'],['s','STD'],['e','EXP']].map(x => `<button data-m="${x[0]}" class="${QT.mode === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+    <div class="note">Bangalore pincode: Bangalore rates, plus Porter / In-house if set in the Rate card. Metro: Shiprocket Metro rate; other couriers use the Outstation rate.</div>
+    ${res.length ? `<button class="btn" id="qCopy" style="margin-top:10px">Copy quote</button>` : ''}</div>
+   <div>${!z || !boxes.length ? '<div class="empty">Type a 6-digit pincode to see prices.</div>' : !res.length ? '<div class="empty">No rates set for this zone yet. Add them in the Rate card.</div>' : `
+    <div class="cap">All couriers · ${boxes.reduce((s, b) => s + b.n, 0)} boxes to ${esc(QT.pin)} (${ZN[z]}) · cheapest first</div>
+    <table><tr><th>Courier · mode</th><th>Transit</th><th class="n">Charged kg</th><th class="n">Total incl. GST</th></tr>${res.map((r, i) => `<tr class="click" data-qo="${esc(r.c + r.m)}"><td><b>${esc(r.c)}</b>${r.m ? ` <span class="tag t-${r.m}">${MN[r.m]}</span>` : ''}${i === 0 ? ' <span class="tag t-ok">CHEAPEST</span>' : ''}</td><td>${r.tat ? esc(r.tat) + (/day/.test(r.tat) ? '' : ' days') : '—'}</td><td class="n">${r.p.kg || '—'}</td><td class="n"><b>${R(r.p.tot)}</b></td></tr>`).join('')}</table>
+    ${open && open.p.fr != null ? `<div class="cap">Breakdown · ${esc(open.c)} ${open.m ? MN[open.m] : ''}</div><div class="qbox" style="max-width:420px"><div class="step"><span>Volume weight</span><b>${Math.round(open.p.vk * 100) / 100} kg</b></div><div class="step"><span>Charged weight</span><b>${open.p.kg} kg</b></div><div class="step"><span>Freight</span><b>${R(open.p.fr)}</b></div><div class="step"><span>Fuel + docket</span><b>${R(open.p.fu + open.p.dk)}</b></div><div class="step"><span>GST</span><b>${R(open.p.gst)}</b></div><div class="step t"><span>Total</span><span>${R(open.p.tot)}</span></div></div>` : ''}`}</div></div>`;
+  $('qPin').oninput = e => { QT.pin = e.target.value.replace(/\D/g, '').slice(0, 6); if(QT.pin.length === 6 || !QT.pin){ rQuote(); const q = $('qPin'); q.focus(); q.setSelectionRange(9, 9); } };
+  $('v-quote').querySelectorAll('[data-qb]').forEach(s => s.onchange = () => { QT.rows[+s.dataset.qb][0] = s.value; rQuote(); });
+  $('v-quote').querySelectorAll('[data-qn]').forEach(s => s.onchange = () => { QT.rows[+s.dataset.qn][1] = Math.max(1, parseInt(s.value, 10) || 1); rQuote(); });
+  $('v-quote').querySelectorAll('[data-qx]').forEach(s => s.onclick = () => { QT.rows.splice(+s.dataset.qx, 1); if(!QT.rows.length) QT.rows.push(['10×10 · 1', 1]); rQuote(); });
+  $('qAdd').onclick = () => { QT.rows.push(['10×10 · 1', 1]); rQuote(); };
+  $('qMode').onclick = e => { const b = e.target.closest('[data-m]'); if(b){ QT.mode = b.dataset.m; rQuote(); } };
+  $('v-quote').querySelectorAll('[data-qo]').forEach(tr => tr.onclick = () => { QT.open = tr.dataset.qo; rQuote(); });
+  if($('qCopy')) $('qCopy').onclick = () => { const t = `Shipping quote · ${boxes.map(b => b.t + ' × ' + b.n).join(', ')} to ${QT.pin} (${ZN[z]})\n` + res.map(r => `${r.c}${r.m ? ' ' + MN[r.m] : ''}: ${R(r.p.tot)}${r.tat ? ' · ' + r.tat + (/day/.test(r.tat) ? '' : ' days') : ''}`).join('\n'); navigator.clipboard.writeText(t).then(() => toast('Quote copied')); };
+}
+
+/* =================== 4. BOX PRICE MATRIX =================== */
+const MX = { z:'o', m:'s' };
+function rMx(){
+  const cs = Object.keys(RATES.kg);
+  const cols = cs.map(c => ({ c, f: b => calcKg(c, [b], MX.z, MX.m) })).concat([{ c:'Shiprocket', f: b => calcSR([b], MX.z) }]);
+  const body = BOXES.map(bx => { const b = { t:bx[0], l:bx[1], b:bx[2], h:bx[3], n:1 }; const ps = cols.map(x => x.f(b)); const ok = ps.filter(p => !p.miss).map(p => p.tot); const mn = ok.length ? Math.min(...ok) : -1;
+    return `<tr><td><b>${bx[0]}</b><small>${bx[1]}×${bx[2]}×${bx[3]} cm</small></td>${ps.map(p => p.miss ? '<td style="color:#bbb">—</td>' : `<td class="${p.tot === mn ? 'best' : ''}">${R(p.tot)}<small>${p.kg} kg · freight ${R(p.fr)}</small></td>`).join('')}</tr>`; }).join('');
+  const one = { t:BOXES[1][0], l:BOXES[1][1], b:BOXES[1][2], h:BOXES[1][3], n:1 };
+  const side = ['b','o'].flatMap(z => ['s','e'].map(m => { const ps = cs.map(c => calcKg(c, [one], z, m)).concat([calcSR([one], z)]); const ok = ps.filter(p => !p.miss).map(p => p.tot); const mn = ok.length ? Math.min(...ok) : -1;
+    return `<tr><td><b>${ZN[z]}</b> <span class="tag t-${m}">${MN[m]}</span></td>${ps.map(p => p.miss ? '<td style="color:#bbb">—</td>' : `<td class="${p.tot === mn ? 'best' : ''}">${R(p.tot)}</td>`).join('')}</tr>`; })).join('');
+  $('v-mx').innerHTML = `<div class="row mb"><h3>Box price matrix</h3><span class="lab">ZONE</span><div class="seg" id="mxZ">${[['b','Bangalore'],['m','Metro'],['o','Outstation']].map(x => `<button data-z="${x[0]}" class="${MX.z === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div><span class="lab">MODE</span><div class="seg" id="mxM">${[['s','STD'],['e','EXP']].map(x => `<button data-m="${x[0]}" class="${MX.m === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div><div style="flex:1"></div><span class="note" style="margin:0">price per box incl. fuel, docket, GST</span><button class="btn" id="mxXl">&#11123; Export matrix</button></div>
+   <div class="cap">A · Every box × every courier · ${ZN[MX.z]} · ${MN[MX.m]} (cheapest in green)</div>
+   <table><tr><th>Box</th>${cols.map(x => `<th>${esc(x.c)}</th>`).join('')}</tr>${body}</table>
+   <div class="grid2" style="grid-template-columns:1.3fr 1fr;margin-top:6px"><div><div class="cap">B · One box (10×10 · 2) · every zone and mode</div><table><tr><th>Zone · mode</th>${cols.map(x => `<th>${esc(x.c)}</th>`).join('')}</tr>${side}</table><div class="note">Shiprocket has no STD / EXP split: it uses its Bangalore / Metro / Outstation rate. Metro = Outstation rate for the other couriers. "—" = rate not set yet.</div></div>
+   <div><div class="cap">C · How it is worked out</div><div class="note" style="font-size:13px">• Charged kg = L×B×H ÷ divisor (set per courier and mode in the Rate card), rounded up, with the courier's minimum.<br>• Price = kg × per-kg rate for the zone and mode (or the minimum charge, if higher) + fuel % + docket, then GST.<br>• Shiprocket = first 0.5 kg + each extra 0.5 kg for the zone, then GST.<br>• Porter / In-house are per trip (Ledger).</div></div></div>`;
+  $('mxZ').onclick = e => { const b = e.target.closest('[data-z]'); if(b){ MX.z = b.dataset.z; rMx(); } };
+  $('mxM').onclick = e => { const b = e.target.closest('[data-m]'); if(b){ MX.m = b.dataset.m; rMx(); } };
+  $('mxXl').onclick = exportMatrix;
+}
+
+/* =================== 5. UNASSIGNED =================== */
+const UN = { co:'', miss:'', c:'', edits:{}, sel:{}, n:100 };
+function unRows(){ return ROWS.filter(o => o.p.miss); }
+function rUn(){
+  const all = unRows();
+  const by = {}; all.forEach(o => { const x = by[o.client] = by[o.client] || { n:0, old:Infinity }; x.n++; x.old = Math.min(x.old, o.ts || Infinity); });
+  const cos = Object.entries(by).sort((a, b) => b[1].n - a[1].n);
+  if(UN.co && !by[UN.co]) UN.co = '';
+  const kinds = [...new Set(all.map(o => o.p.miss.replace(/ \(.*/, '')))];
+  const rows = all.filter(o => (!UN.co || o.client === UN.co) && (!UN.miss || o.p.miss.startsWith(UN.miss)) && (!UN.c || o.c === UN.c)).sort((a, b) => a.ts - b.ts);
+  const nEd = Object.keys(UN.edits).length, nSel = Object.keys(UN.sel).filter(k => UN.sel[k]).length;
+  const cnt = k => all.filter(o => o.p.miss.startsWith(k)).length;
+  $('v-un').innerHTML = `
+  <div class="kpis"><div class="k"><small>Orders not priced</small><b style="color:var(--red)">${all.length.toLocaleString('en-IN')}</b></div><div class="k"><small>Companies</small><b>${cos.length}</b></div><div class="k"><small>Box missing</small><b>${cnt('box')}</b></div><div class="k"><small>Rate not set</small><b>${cnt('rate') + cnt('Shiprocket rate')}</b><i>add in Rate card</i></div><div class="k"><small>No rate card</small><b>${cnt('no rate card')}</b><i>type the charge or upload bill</i></div><div class="k"><small>Oldest</small><b>${all.length ? dLabel(Math.min(...all.map(o => o.ts || Infinity))) : '—'}</b></div></div>
+  <div class="drop" id="drop"><div style="font-size:26px">&#10514;</div><div style="flex:1;min-width:260px"><b>Upload courier bill</b> (Excel or CSV) · drop the file here<div class="note" style="margin-top:2px">Charges are matched to orders by AWB / docket number. Matched orders get the <b>bill amount</b>, so the Ledger uses the real charge. A PDF bill: save it as Excel first.</div></div><input type="text" id="billLbl" placeholder="Bill name, e.g. SA Nov 2026" style="width:190px"><label class="btn p" style="margin:0">Choose file<input type="file" id="billF" accept=".xlsx,.xls,.csv" hidden></label></div>
+  <div class="res" id="billRes" hidden></div>
+  <div class="grid2" style="grid-template-columns:270px 1fr"><div class="side"><div class="cap">Company-wise pending</div>
+   <div class="ci ${!UN.co ? 'on' : ''}" data-co=""><div><b>All companies</b></div><span>${all.length}</span></div>
+   ${cos.map(([k, x]) => `<div class="ci ${UN.co === k ? 'on' : ''}" data-co="${esc(k)}"><div><b>${esc(k)}</b><small>oldest ${x.old < Infinity ? dLabel(x.old) : '—'}</small></div><span>${x.n}</span></div>`).join('')}</div>
+   <div><div class="row mb"><h3>${esc(UN.co || 'All companies')} · ${rows.length} pending</h3>
+     <select id="unMiss"><option value="">Missing: all</option>${kinds.map(k => `<option${k === UN.miss ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
+     <select id="unC"><option value="">Courier: all</option>${[...new Set(all.map(o => o.c))].sort().map(c => `<option${c === UN.c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+     <div style="flex:1"></div>
+     <select id="unBulkBox"><option value="">Box for selected…</option>${boxOpts('')}</select><input type="text" id="unBulkCh" placeholder="₹ for selected" class="in w"><button class="btn sm" id="unBulk"${nSel ? '' : ' disabled'}>Apply to ${nSel} selected</button>
+     <button class="btn p" id="unSave"${nEd ? '' : ' disabled'}>Save${nEd ? ' (' + nEd + ' changed)' : ''}</button></div>
+    <table><tr><th><input type="checkbox" id="unAll"></th><th>Date</th><th>Order ID</th><th>Courier / AWB</th><th>Pincode</th><th>Missing</th><th>Box (× boxes)</th><th>Charge ₹</th></tr>
+    ${rows.slice(0, UN.n).map(o => unRow(o)).join('') || '<tr><td colspan="8" class="empty">Nothing pending here. &#127881;</td></tr>'}</table>
+    ${rows.length > UN.n ? `<div class="more"><button class="btn" id="unMore">Show more (${rows.length - UN.n} left)</button></div>` : ''}
+    <div class="note">Pick the box (the price is then worked out from the rate card) or type the charge. Saved changes go to the Label Log and the order moves to the Ledger. Missing a rate? Add it in the Rate card and the order leaves this list by itself.</div></div></div>`;
+  $('v-un').querySelectorAll('[data-co]').forEach(d => d.onclick = () => { UN.co = d.dataset.co; UN.n = 100; rUn(); });
+  $('unMiss').onchange = e => { UN.miss = e.target.value; rUn(); }; $('unC').onchange = e => { UN.c = e.target.value; rUn(); };
+  if($('unMore')) $('unMore').onclick = () => { UN.n += 300; rUn(); };
+  $('unAll').onchange = e => { rows.slice(0, UN.n).forEach(o => UN.sel[o.n] = e.target.checked); rUn(); };
+  $('v-un').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { UN.sel[c.dataset.sel] = c.checked; const nS = Object.values(UN.sel).filter(Boolean).length; $('unBulk').disabled = !nS; $('unBulk').textContent = 'Apply to ' + nS + ' selected'; });
+  $('v-un').querySelectorAll('[data-ub]').forEach(s => s.onchange = () => { const o = ROWS.find(x => String(x.n) === s.dataset.ub); edit(o, { boxes: s.value ? [boxObj(s.value, o.pk || 1)] : undefined }); });
+  $('v-un').querySelectorAll('[data-uc]').forEach(s => s.onchange = () => { const o = ROWS.find(x => String(x.n) === s.dataset.uc); const v = s.value.trim(); edit(o, { ch: v === '' ? undefined : num(v) }); });
+  $('unBulk').onclick = () => { const bx = $('unBulkBox').value, ch = $('unBulkCh').value.trim(); if(!bx && ch === ''){ alert('Pick a box or type a charge first.'); return; } ROWS.filter(o => UN.sel[o.n]).forEach(o => edit(o, Object.assign({}, bx ? { boxes:[boxObj(bx, o.pk || 1)] } : {}, ch !== '' ? { ch:num(ch) } : {}), true)); UN.sel = {}; rUn(); };
+  $('unSave').onclick = async () => {
+    const items = Object.values(UN.edits).map(e => { const it = { n:e.n, oid:e.oid }; if(e.boxes) it.boxes = e.boxes; if(e.ch != null){ it.ch = e.ch; it.src = 'manual'; } return it; });
+    $('unSave').disabled = true; $('unSave').textContent = 'Saving…';
+    const r = await saveItems(items, null);
+    if(r){ UN.edits = {}; toast(r + ' orders saved'); rUn(); } else { alert('Could not save. Check the internet and try again.'); $('unSave').disabled = false; $('unSave').textContent = 'Save'; }
+  };
+  const dz = $('drop');
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over');
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); const f = e.dataTransfer.files[0]; if(f) readBill(f); };
+  $('billF').onchange = e => { const f = e.target.files[0]; if(f) readBill(f); e.target.value = ''; };
+  if(BILL_RES) { $('billRes').hidden = false; $('billRes').innerHTML = BILL_RES; }
+}
+function unRow(o){
+  const e = UN.edits[o.n] || {}, bsel = e.boxes ? e.boxes[0].t : '';
+  return `<tr><td><input type="checkbox" data-sel="${o.n}"${UN.sel[o.n] ? ' checked' : ''}></td><td>${dLabel(o.ts)}</td><td><b>${esc(o.oid)}</b><small>${esc(o.name)}</small></td><td>${esc(o.c)}<small>${esc(o.awb || '—')}</small></td><td>${esc(o.pin || '—')}<small>${esc(o.city || '')}</small></td><td><span class="tag t-red">${esc(o.p.miss.toUpperCase())}</span></td>
+   <td>${o.boxes && !e.boxes ? esc(boxTxt(o.boxes)) : `<select data-ub="${o.n}"><option value="">Pick box</option>${boxOpts(bsel)}</select>${o.pk > 1 ? `<small>× ${o.pk} boxes</small>` : ''}`}</td>
+   <td><input type="text" class="in" data-uc="${o.n}" value="${e.ch != null ? e.ch : ''}" placeholder="—"></td></tr>`;
+}
+function edit(o, ch, quiet){
+  if(!o) return;
+  const e = UN.edits[o.n] = UN.edits[o.n] || { n:o.n, oid:o.oid };
+  if('boxes' in ch){ if(ch.boxes) e.boxes = ch.boxes; else delete e.boxes; }
+  if('ch' in ch){ if(ch.ch != null) e.ch = ch.ch; else delete e.ch; }
+  if(!e.boxes && e.ch == null) delete UN.edits[o.n];
+  if(!quiet){ const n = Object.keys(UN.edits).length; $('unSave').disabled = !n; $('unSave').textContent = 'Save' + (n ? ' (' + n + ' changed)' : ''); }
+}
+
+/* ---------- courier bill upload ---------- */
+let BILL_RES = '';
+async function readBill(f){
+  if(/\.pdf$/i.test(f.name)){ alert('PDF bills cannot be read here. Save the bill as Excel or CSV first.'); return; }
+  if(!window.XLSX){ alert('The Excel reader is still loading. Try again in a moment.'); return; }
+  const wb = XLSX.read(await f.arrayBuffer(), { type:'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]], A = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:'' });
+  let hr = 0; for(let i = 0; i < Math.min(25, A.length); i++){ if(A[i].some(c => /awb|docket|consign|c\.?n\.?\s*no|tracking|waybill/i.test(String(c)))){ hr = i; break; } }
+  const H = (A[hr] || []).map((h, i) => String(h || ('Column ' + (i + 1))).trim());
+  const guess = re => H.findIndex(h => re.test(h));
+  let ia = guess(/awb|docket|consign|c\.?n\.?\s*no|tracking|waybill/i), im = guess(/net\s*amount|total\s*amount|grand\s*total|amount|total|charges|freight/i), iw = guess(/charged\s*w|chargeable|billed\s*w|weight|wt/i);
+  const opts = v => H.map((h, i) => `<option value="${i}"${i === v ? ' selected' : ''}>${esc(h)}</option>`).join('');
+  modal(`<h3>Courier bill: ${esc(f.name)}</h3><div class="note" style="margin-top:0">${A.length - hr - 1} rows. Check which columns hold the AWB and the amount.</div>
+   <label>AWB / docket number column</label><select id="bA">${opts(ia)}</select>
+   <label>Amount column (₹ per AWB, incl. GST if the bill shows it)</label><select id="bM">${opts(im)}</select>
+   <label>Weight column (optional)</label><select id="bW"><option value="-1">— none —</option>${opts(iw)}</select>
+   <label>Note saved with each order</label><input type="text" id="bN" value="${esc($('billLbl') && $('billLbl').value || 'Bill ' + f.name.replace(/\.[^.]+$/, ''))}">
+   <div class="note" id="bPrev"></div><div class="err" id="bE"></div>
+   <div class="row" style="margin-top:10px"><button class="btn p" id="bGo">Match and fill charges</button><button class="btn" data-close>Cancel</button></div>`);
+  const norm = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const idx = {}; ROWS.forEach(o => { const k = norm(o.awb); if(k.length >= 5) (idx[k] = idx[k] || []).push(o); });
+  const scan = () => {
+    const a = +$('bA').value, m = +$('bM').value, w = +$('bW').value, got = [], nf = [], diff = [];
+    A.slice(hr + 1).forEach(r => { const k = norm(r[a]); if(k.length < 5) return; const amt = num(r[m]); if(!amt) return; const os = idx[k]; if(!os){ nf.push({ awb:String(r[a]), amt }); return; } const o = os[0]; const est = (!o.p.miss && o.p.src !== 'bill') ? o.p.tot : null; if(est && Math.abs(est - amt) > Math.max(5, est * 0.05)) diff.push({ o, est, amt }); got.push({ o, amt, kg: w >= 0 ? num(r[w]) : 0 }); });
+    $('bPrev').innerHTML = `<b>${got.length}</b> AWBs match orders · <b style="color:var(--red)">${nf.length}</b> not in the Label Log · <b style="color:#8a5a00">${diff.length}</b> differ from our estimate by more than 5 %.`;
+    return { got, nf, diff };
+  };
+  ['bA','bM','bW'].forEach(id => $(id).onchange = scan); scan();
+  $('bGo').onclick = async () => {
+    const s = scan(); if(!s.got.length){ $('bE').textContent = 'No AWB matched. Check the AWB column.'; return; }
+    $('bGo').disabled = true;
+    const note = $('bN').value.trim();
+    const items = s.got.map(g => ({ n:g.o.n, oid:g.o.oid, ch: Math.round(g.amt * 100) / 100, src:'bill', kg: g.kg || '', note }));
+    const done = await saveItems(items, m => $('bE').textContent = m);
+    if(!done){ $('bGo').disabled = false; return; }
+    BILL_RES = `<b>Last upload:</b> ${esc(f.name)} · ${A.length - hr - 1} rows · <b>${s.got.length} matched</b> and charges filled · <span style="color:var(--red);font-weight:800">${s.nf.length} not in Label Log</span> · <span style="color:#8a5a00;font-weight:800">${s.diff.length} differ from estimate</span> <button class="btn sm" id="billList">See list</button>`;
+    BILL_LAST = s; closeModal(); toast(s.got.length + ' charges filled from the bill'); renderView();
+    if($('billList')) $('billList').onclick = billListModal;
+  };
+}
+let BILL_LAST = null;
+function billListModal(){
+  const s = BILL_LAST; if(!s) return;
+  modal(`<h3>Bill check</h3><div class="cap">Differ from our estimate (${s.diff.length})</div><table><tr><th>Order</th><th>AWB</th><th class="n">Estimate</th><th class="n">Bill</th></tr>${s.diff.map(d => `<tr><td>${esc(d.o.oid)}<small>${esc(d.o.c)}</small></td><td>${esc(d.o.awb)}</td><td class="n">${R(d.est)}</td><td class="n"><b>${R(d.amt)}</b></td></tr>`).join('') || '<tr><td colspan="4">None</td></tr>'}</table>
+   <div class="cap">Not in the Label Log (${s.nf.length})</div><table><tr><th>AWB</th><th class="n">Bill</th></tr>${s.nf.map(x => `<tr><td>${esc(x.awb)}</td><td class="n">${R(x.amt)}</td></tr>`).join('') || '<tr><td colspan="2">None</td></tr>'}</table>
+   <div class="row" style="margin-top:12px"><button class="btn p" id="bDl">&#11123; Dispute sheet (Excel)</button><button class="btn" data-close>Close</button></div>`);
+  $('bDl').onclick = () => { const rows = [['Type','Order ID','AWB','Our estimate ₹','Bill ₹','Difference ₹']].concat(s.diff.map(d => ['Differs', d.o.oid, d.o.awb, Math.round(d.est), d.amt, Math.round(d.amt - d.est)]), s.nf.map(x => ['Not in our records', '', x.awb, '', x.amt, ''])); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Bill check'); XLSX.writeFile(wb, 'BoxUp bill check.xlsx'); };
+}
+
+/* =================== EXCEL: LEDGER FORMAT =================== */
+const XS = {
+  t:{ font:{ bold:true, sz:14 } }, s:{ font:{ color:{ rgb:'555555' }, sz:10 } },
+  h:{ font:{ bold:true, color:{ rgb:'FFFFFF' } }, fill:{ fgColor:{ rgb:'1E4D2B' } }, alignment:{ vertical:'center', wrapText:true }, border:{ bottom:{ style:'thin', color:{ rgb:'999999' } } } },
+  n:{ numFmt:'#,##0.00' }, nb:{ numFmt:'#,##0.00', font:{ bold:true } },
+  tot:{ font:{ bold:true }, fill:{ fgColor:{ rgb:'FFF2CC' } }, border:{ top:{ style:'medium' } } },
+  totn:{ font:{ bold:true }, numFmt:'#,##0.00', fill:{ fgColor:{ rgb:'FFF2CC' } }, border:{ top:{ style:'medium' } } },
+  sec:{ font:{ bold:true, color:{ rgb:'1E4D2B' } }, fill:{ fgColor:{ rgb:'E3F1E6' } } }
+};
+function sheetFrom(rows, widths){
+  const ws = {}; let maxC = 0;
+  rows.forEach((r, ri) => r.forEach((c, ci) => { if(c == null) return; maxC = Math.max(maxC, ci); const cell = (typeof c === 'object' && !(c instanceof Date)) ? Object.assign({}, c) : { v:c }; if(cell.f){ cell.t = 'n'; } else if(cell.t == null) cell.t = typeof cell.v === 'number' ? 'n' : 's'; if(cell.v == null && !cell.f) cell.v = ''; ws[XLSX.utils.encode_cell({ r:ri, c:ci })] = cell; }));
+  ws['!ref'] = XLSX.utils.encode_range({ s:{ r:0, c:0 }, e:{ r:Math.max(0, rows.length - 1), c:maxC } });
+  ws['!cols'] = widths.map(w => ({ wch:w }));
+  return ws;
+}
+const xd = ts => { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); };
+function particulars(o){ return [o.oid, o.client, o.boxes ? boxTxt(o.boxes) : '', o.c === 'Shiprocket' ? ZN[o.z || 'o'] : (RATES.kg[o.c] ? ZN[o.z] + ' ' + MN[o.m] : '')].filter(Boolean).join(' · '); }
+function exportLedger(mk){
+  if(!window.XLSX){ alert('The Excel maker is still loading. Try again in a moment.'); return; }
+  const inP = ts => !mk || mKey(ts) === mk, before = ts => mk && mKey(ts) < mk;
+  const pd = s => new Date(s + 'T12:00:00').getTime();
+  const period = mk ? `${mLabel(mk)}` : 'All time';
+  const gen = new Date().toLocaleString('en-IN', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  const wb = XLSX.utils.book_new();
+  const cs = [...new Set(ROWS.map(o => o.c).concat(PAYS.map(p => p.courier)))].filter(c => c !== 'Store Pickup' && c !== '(no courier)').sort();
+  const sumRows = [[{ v:'BoxUp Luxury Gifting · Courier ledger summary', s:XS.t }], [{ v:`Period: ${period} · Generated ${gen} · Rates updated ${META.at || '—'}`, s:XS.s }], [],
+    ['Courier','Opening ₹','Charges ₹','Paid ₹','Closing ₹','Orders','Boxes','Not priced'].map(h => ({ v:h, s:XS.h }))];
+  const sheets = [];
+  cs.forEach(c => {
+    const all = ROWS.filter(o => o.c === c), pays = PAYS.filter(p => p.courier === c);
+    const open = all.filter(o => before(o.ts) && !o.p.miss).reduce((s, o) => s + o.p.tot, 0) - pays.filter(p => before(pd(p.date))).reduce((s, p) => s + p.amount, 0);
+    const ent = all.filter(o => inP(o.ts) && !o.p.miss && o.p.tot > 0).map(o => ({ ts:o.ts, part:particulars(o), ref:o.awb || o.veh || '', vno:'BX-' + o.n, dr:Math.round(o.p.tot * 100) / 100, cr:'' }))
+      .concat(pays.filter(p => inP(pd(p.date))).map(p => ({ ts:pd(p.date), part:'Payment to ' + c + (p.note ? ' · ' + p.note : ''), ref:p.ref, vno:p.id, dr:'', cr:p.amount })))
+      .sort((a, b) => a.ts - b.ts);
+    const miss = all.filter(o => inP(o.ts) && o.p.miss).length, nOrd = all.filter(o => inP(o.ts)).length, nBx = all.filter(o => inP(o.ts)).reduce((s, o) => s + o.boxN, 0);
+    if(!ent.length && !open && !miss) return;
+    const rows = [[{ v:'BoxUp Luxury Gifting · Courier ledger: ' + c, s:XS.t }], [{ v:`Period: ${period} · Generated ${gen}${miss ? ` · ${miss} orders not priced yet (not included)` : ''}`, s:XS.s }], [],
+      ['Date','Particulars (Order · Company · Box · Zone · Mode)','AWB / Ref','Voucher No.','Debit ₹ (charges)','Credit ₹ (paid)','Balance ₹'].map(h => ({ v:h, s:XS.h })),
+      ['', 'Opening balance', '', '', '', '', { v:Math.round(open * 100) / 100, s:XS.nb }]];
+    ent.forEach((e, i) => { const r = rows.length + 1; rows.push([xd(e.ts), e.part, e.ref, e.vno, e.dr === '' ? '' : { v:e.dr, s:XS.n }, e.cr === '' ? '' : { v:e.cr, s:XS.n }, { f:`G${r - 1}+N(E${r})-N(F${r})`, v:0, s:XS.nb }]); });
+    const last = rows.length, dr = ent.reduce((s, e) => s + (e.dr || 0), 0), cr = ent.reduce((s, e) => s + (e.cr || 0), 0), close = open + dr - cr;
+    rows.forEach((r, i) => { if(i >= 5 && r[6] && r[6].f) r[6].v = Math.round((open + ent.slice(0, i - 4).reduce((s, e) => s + (e.dr || 0) - (e.cr || 0), 0)) * 100) / 100; });
+    rows.push([{ v:'', s:XS.tot }, { v:`Closing balance (payable to ${c})`, s:XS.tot }, { v:'', s:XS.tot }, { v:'', s:XS.tot }, { f:`SUM(E6:E${last})`, v:dr, s:XS.totn }, { f:`SUM(F6:F${last})`, v:cr, s:XS.totn }, { f:`G${last}`, v:Math.round(close * 100) / 100, s:XS.totn }]);
+    sheets.push([c.replace(/[\\/?*[\]:]/g, '').slice(0, 30), sheetFrom(rows, [12, 62, 16, 14, 16, 16, 18])]);
+    sumRows.push([c, { v:Math.round(open * 100) / 100, s:XS.n }, { v:Math.round(dr * 100) / 100, s:XS.n }, { v:Math.round(cr * 100) / 100, s:XS.n }, { v:Math.round(close * 100) / 100, s:XS.nb }, nOrd, nBx, miss]);
+  });
+  const sl = sumRows.length;
+  sumRows.push([{ v:'Total', s:XS.tot }].concat(['B','C','D','E'].map(L => ({ f:`SUM(${L}5:${L}${sl})`, v:0, s:XS.totn })), ['F','G','H'].map(L => ({ f:`SUM(${L}5:${L}${sl})`, v:0, s:XS.tot }))));
+  XLSX.utils.book_append_sheet(wb, sheetFrom(sumRows, [22, 16, 16, 16, 16, 10, 10, 12]), 'Summary');
+  sheets.forEach(([n, ws]) => XLSX.utils.book_append_sheet(wb, ws, n));
+  // company-wise ledger (shipping cost per client)
+  const cr = [[{ v:'BoxUp Luxury Gifting · Shipping cost by company', s:XS.t }], [{ v:`Period: ${period} · Generated ${gen}`, s:XS.s }], [],
+    ['Date','Particulars (Order · Courier · Box · Zone · Mode)','AWB / Ref','Voucher No.','Amount ₹','Running total ₹'].map(h => ({ v:h, s:XS.h }))];
+  const byCo = {}; ROWS.filter(o => inP(o.ts) && !o.p.miss && o.p.tot > 0).forEach(o => (byCo[o.client] = byCo[o.client] || []).push(o));
+  Object.keys(byCo).sort((a, b) => a.localeCompare(b)).forEach(k => {
+    cr.push([{ v:k, s:XS.sec }, { v:'', s:XS.sec }, { v:'', s:XS.sec }, { v:'', s:XS.sec }, { v:'', s:XS.sec }, { v:'', s:XS.sec }]);
+    let run = 0; byCo[k].sort((a, b) => a.ts - b.ts).forEach(o => { run += o.p.tot; cr.push([xd(o.ts), [o.oid, o.c, o.boxes ? boxTxt(o.boxes) : '', RATES.kg[o.c] ? ZN[o.z] + ' ' + MN[o.m] : ''].filter(Boolean).join(' · '), o.awb || '', 'BX-' + o.n, { v:Math.round(o.p.tot * 100) / 100, s:XS.n }, { v:Math.round(run * 100) / 100, s:XS.n }]); });
+    cr.push([{ v:'', s:XS.tot }, { v:'Total ' + k, s:XS.tot }, { v:'', s:XS.tot }, { v:'', s:XS.tot }, { v:Math.round(run * 100) / 100, s:XS.totn }, { v:'', s:XS.tot }]);
+  });
+  XLSX.utils.book_append_sheet(wb, sheetFrom(cr, [12, 62, 16, 14, 16, 18]), 'Company-wise');
+  // full detail
+  const det = [['Date','Order ID','Name','Company','Courier','Mode','AWB','Pincode','City','Zone','Boxes','No. of boxes','Vol. kg','Charged kg','Freight ₹','Fuel ₹','Docket ₹','GST ₹','Total ₹','Source','Not priced because','Status','Label Log row'].map(h => ({ v:h, s:XS.h }))];
+  ROWS.filter(o => inP(o.ts)).sort((a, b) => a.ts - b.ts).forEach(o => { const p = o.p, r2 = x => x == null || x === '' ? '' : Math.round(x * 100) / 100;
+    det.push([xd(o.ts), o.oid, o.name, o.client, o.c, RATES.kg[o.c] ? MN[o.m] : '', o.awb, o.pin, o.city, ZN[o.z] || '', o.boxes ? boxTxt(o.boxes) : '', o.boxN, r2(p.vk), r2(p.kg), r2(p.fr), r2(p.fu), r2(p.dk), r2(p.gst), p.miss ? '' : r2(p.tot), p.miss ? '' : (SRC[p.src] || [p.src])[0], p.miss || '', o.ds || o.os || '', o.n]); });
+  XLSX.utils.book_append_sheet(wb, sheetFrom(det, [11, 16, 20, 24, 16, 6, 16, 9, 14, 11, 26, 8, 9, 9, 11, 9, 9, 10, 11, 11, 18, 14, 8]), 'All dispatches');
+  XLSX.writeFile(wb, `BoxUp Accounts - Courier Ledger - ${period}.xlsx`);
+}
+function exportMatrix(){
+  if(!window.XLSX){ alert('The Excel maker is still loading.'); return; }
+  const wb = XLSX.utils.book_new(), cs = Object.keys(RATES.kg);
+  [['b','s'],['b','e'],['o','s'],['o','e'],['m','s']].forEach(([z, m]) => {
+    const rows = [[{ v:`Box price per courier · ${ZN[z]} · ${MN[m]} (incl. fuel, docket, GST)`, s:XS.t }], [], ['Box','L×B×H cm'].concat(cs, ['Shiprocket']).map(h => ({ v:h, s:XS.h }))];
+    BOXES.forEach(bx => { const b = { t:bx[0], l:bx[1], b:bx[2], h:bx[3], n:1 }; rows.push([bx[0], `${bx[1]}×${bx[2]}×${bx[3]}`].concat(cs.map(c => { const p = calcKg(c, [b], z, m); return p.miss ? '' : { v:Math.round(p.tot), s:XS.n }; }), [(p => p.miss ? '' : { v:Math.round(p.tot), s:XS.n })(calcSR([b], z))])); });
+    XLSX.utils.book_append_sheet(wb, sheetFrom(rows, [14, 16].concat(cs.map(() => 15), [14])), (ZN[z] + ' ' + MN[m]).slice(0, 30));
+  });
+  XLSX.writeFile(wb, 'BoxUp Box price matrix.xlsx');
+}
+$('xlBtn').onclick = () => exportLedger(VIEW === 'led' ? (LF.m || '') : SUM_M);
+
+/* =================== RATE CARD (password) =================== */
+let TOK = '', TOK_END = 0, RC_DIRTY = false, RC_SEL = 'Shree Anjani', DRAFT = null, rcTimer = 0;
+try{ const t = JSON.parse(sessionStorage.getItem('boxup.acct.tok') || 'null'); if(t && t.end > Date.now()){ TOK = t.tok; TOK_END = t.end; } }catch(e){}
+$('rcBtn').onclick = () => { if(TOK && TOK_END > Date.now()) openRC(); else unlockModal(); };
+function unlockModal(){
+  const first = !META.hasPass;
+  modal(`<div style="font-size:30px">&#128274;</div><h3>${first ? 'Set the rate card password' : 'Rate card is locked'}</h3><div class="note" style="margin-top:0">${first ? 'No password yet. The password you set now will be needed to view or change courier rates.' : 'Only Accounts / Logistics admin can view or change courier rates.'}</div>
+   <label>Password</label><input type="password" id="pw1" autocomplete="current-password">${first ? '<label>Type it again</label><input type="password" id="pw2" autocomplete="new-password">' : ''}
+   <div class="err" id="pwE"></div><div class="row" style="margin-top:10px"><button class="btn p" id="pwGo" style="flex:1">${first ? 'Set password and open' : 'Unlock'}</button><button class="btn" data-close>Cancel</button></div>
+   <div class="note">Stays unlocked for 30 minutes in this browser tab. 5 wrong tries = locked for 15 minutes.</div>`);
+  setTimeout(() => $('pw1').focus(), 30);
+  const go = async () => {
+    const p = $('pw1').value; if(!p){ $('pwE').textContent = 'Type the password.'; return; }
+    if(first && p !== $('pw2').value){ $('pwE').textContent = 'The two passwords are not the same.'; return; }
+    $('pwGo').disabled = true; $('pwE').textContent = '';
+    const r = await post({ op:'unlock', pass:p, set:first }).catch(() => null);
+    if(r && r.ok){ TOK = r.tok; TOK_END = Date.now() + (r.minutes || 30) * 60000; META.hasPass = true; try{ sessionStorage.setItem('boxup.acct.tok', JSON.stringify({ tok:TOK, end:TOK_END })); }catch(e){} closeModal(); openRC(); }
+    else if(r && r.needSet){ META.hasPass = false; closeModal(); unlockModal(); }
+    else { $('pwE').textContent = (r && r.error) || 'Could not check the password. Check the internet.'; $('pwGo').disabled = false; }
+  };
+  $('pwGo').onclick = go; $('mbox').onkeydown = e => { if(e.key === 'Enter') go(); };
+}
+function lockRC(){ TOK = ''; TOK_END = 0; try{ sessionStorage.removeItem('boxup.acct.tok'); }catch(e){} $('rc').hidden = true; clearInterval(rcTimer); if(RC_DIRTY){ RC_DIRTY = false; } DRAFT = null; renderAll(); }
+function openRC(){
+  DRAFT = JSON.parse(JSON.stringify(RATES)); RC_DIRTY = false; $('rcDirty').textContent = '';
+  $('rc').hidden = false; drawRC();
+  clearInterval(rcTimer); const tick = () => { const left = Math.ceil((TOK_END - Date.now()) / 60000); if(left <= 0){ if(RC_DIRTY && !confirm('The rate card locked after 30 minutes. Your changes are not saved. Unlock again to save them?')){ lockRC(); return; } lockRC(); if(RC_DIRTY) unlockModal(); return; } $('rcSub').textContent = 'Unlocked · auto-locks in ' + left + ' min · last saved ' + (META.at || 'never'); }; tick(); rcTimer = setInterval(tick, 20000);
+}
+$('rcBack').onclick = () => { if(RC_DIRTY && !confirm('You have changes that are not saved. Leave without saving?')) return; $('rc').hidden = true; RC_DIRTY = false; };
+$('rcLock').onclick = () => { if(RC_DIRTY && !confirm('Lock without saving your changes?')) return; lockRC(); };
+$('rcSave').onclick = async () => {
+  $('rcSave').disabled = true; $('rcSave').textContent = 'Saving…';
+  const r = await post({ op:'rates', tok:TOK, rates:DRAFT }).catch(() => null);
+  $('rcSave').disabled = false; $('rcSave').textContent = 'Save rates';
+  if(r && r.ok){ RATES = mergeRates(DRAFT); META.at = r.at; RC_DIRTY = false; $('rcDirty').textContent = ''; build(); renderAll(); toast('Rates saved · prices updated'); $('rcSub').textContent = 'Unlocked · last saved ' + r.at; }
+  else if(r && r.locked){ alert('The rate card locked again. Unlock and save.'); TOK = ''; unlockModal(); }
+  else alert((r && r.error) || 'Could not save. Check the internet.');
+};
+const KGC = () => Object.keys(DRAFT.kg);
+function drawRC(){
+  const item = (id, name, sub) => `<div class="ci ${RC_SEL === id ? 'on' : ''}" data-rc="${esc(id)}"><div><b>${esc(name)}</b><small>${esc(sub)}</small></div></div>`;
+  $('rcSide').innerHTML = `<div class="cap">Couriers (per kg)</div>${KGC().map(c => item(c, c, 'Bangalore / Outstation · STD / EXP')).join('')}
+   <div class="row" style="margin:8px 0 4px"><input type="text" id="rcNew" placeholder="New courier name" style="flex:1;min-width:0"><button class="btn sm" id="rcAdd">+ Add</button></div>
+   <div class="cap">Other</div>${item('__sr', 'Shiprocket', 'Bangalore / Metro / Outstation')}${item('__pi', 'Porter · In-house · Store Pickup', 'per trip')}${item('__zm', 'Zones & modes', 'pincodes · STD / EXP')}${item('__pw', 'Password', 'change it')}`;
+  $('rcSide').querySelectorAll('[data-rc]').forEach(d => d.onclick = () => { RC_SEL = d.dataset.rc; drawRC(); });
+  $('rcAdd').onclick = () => { const n = $('rcNew').value.trim(); if(!n) return; if(DRAFT.kg[n]){ RC_SEL = n; drawRC(); return; } DRAFT.kg[n] = blankKg(); RC_SEL = n; dirty(); drawRC(); };
+  if(RC_SEL !== '__sr' && RC_SEL !== '__pi' && RC_SEL !== '__zm' && RC_SEL !== '__pw' && !DRAFT.kg[RC_SEL]) RC_SEL = KGC()[0] || '__sr';
+  const M = $('rcMain');
+  const inp = (path, val, w) => `<input type="text" class="in${w ? ' w' : ''}" data-p="${path}" value="${esc(val == null ? '' : val)}">`;
+  if(DRAFT.kg[RC_SEL]){
+    const c = RC_SEL, k = DRAFT.kg[c], P = 'kg.' + c.replace(/\./g, '․');
+    const chk = (() => { try{ const z = CHK.z, m = CHK.m; const b = boxObj(CHK.b, 1); const saved = RATES; RATES = mergeRates(DRAFT); const p = calcKg(c, [b], z, m); RATES = saved; return p; }catch(e){ return { miss:'—' }; } })();
+    M.innerHTML = `<div class="row"><h3>${esc(c)} · rate card</h3><div style="flex:1"></div><button class="btn sm red" id="rcDel">Remove courier</button></div>
+     <div class="cap">A · Per-kg rate (₹ per kg, before fuel and GST)</div>
+     <table style="max-width:900px"><tr><th>Zone</th><th>STD ₹ / kg</th><th>EXP ₹ / kg</th><th>STD min charge ₹</th><th>EXP min charge ₹</th><th>Transit STD (days)</th><th>Transit EXP (days)</th><th>Which pincodes</th></tr>
+      ${['b','o'].map(z => `<tr><td><b>${ZN[z]}</b></td><td>${inp(P + '.r.' + z + 's', k.r[z + 's'])}</td><td>${inp(P + '.r.' + z + 'e', k.r[z + 'e'])}</td><td>${inp(P + '.mc.' + z + 's', k.mc[z + 's'])}</td><td>${inp(P + '.mc.' + z + 'e', k.mc[z + 'e'])}</td><td>${inp(P + '.tat.' + z + 's', k.tat[z + 's'])}</td><td>${inp(P + '.tat.' + z + 'e', k.tat[z + 'e'])}</td><td class="note" style="margin:0">${z === 'b' ? esc(DRAFT.zones.blr) + ' …' : 'all other pincodes (Metro included)'}</td></tr>`).join('')}</table>
+     <div class="grid3" style="margin-top:4px"><div><div class="cap">B · Weight rules</div><table><tr><th></th><th>STD</th><th>EXP</th></tr><tr><td>Volume ÷ (L×B×H cm)</td><td>${inp(P + '.dv.s', k.dv.s)}</td><td>${inp(P + '.dv.e', k.dv.e)}</td></tr><tr><td>Minimum kg</td><td>${inp(P + '.mn.s', k.mn.s)}</td><td>${inp(P + '.mn.e', k.mn.e)}</td></tr>
+       <tr><td>Round up to</td><td colspan="2"><select data-p="${P}.rd">${[0.5, 1].map(x => `<option value="${x}"${num(k.rd) === x ? ' selected' : ''}>next ${x} kg</option>`).join('')}</select></td></tr>
+       <tr><td>Weight counted</td><td colspan="2"><select data-p="${P}.wt"><option value="box"${k.wt !== 'sum' ? ' selected' : ''}>each box separately</option><option value="sum"${k.wt === 'sum' ? ' selected' : ''}>all boxes of an order together</option></select></td></tr></table></div>
+      <div><div class="cap">C · Extra charges</div><table><tr><td>Fuel surcharge %</td><td>${inp(P + '.f', k.f)}</td></tr><tr><td>Docket / AWB ₹ (per order)</td><td>${inp(P + '.d', k.d)}</td></tr><tr><td>GST %</td><td>${inp(P + '.g', k.g)}</td></tr></table></div>
+      <div><div class="cap">D · Live check</div><div class="chk"><div class="row mb"><select id="ckB">${boxOpts(CHK.b)}</select><select id="ckZ">${[['b','Bangalore'],['o','Outstation']].map(x => `<option value="${x[0]}"${CHK.z === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select><select id="ckM">${[['s','STD'],['e','EXP']].map(x => `<option value="${x[0]}"${CHK.m === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div>
+       ${chk.miss ? `<div class="note">${esc(chk.miss)}</div>` : `<div class="step"><span>Volume ÷ ${chk.dv}</span><b>${Math.round(chk.vk * 100) / 100} kg</b></div><div class="step"><span>Charged</span><b>${chk.kg} kg</b></div><div class="step"><span>Freight × ₹${chk.rate}</span><b>${R(chk.fr)}</b></div><div class="step"><span>Fuel + docket</span><b>${R(chk.fu + chk.dk)}</b></div><div class="step"><span>GST</span><b>${R(chk.gst)}</b></div><div class="step t"><span>Per box</span><span>${R(chk.tot)}</span></div>`}</div></div></div>
+     <div class="note">Changes apply to every order that has no final charge yet. To keep a month's prices fixed, use "Save calculated as final" in the Ledger before changing rates. Every saved rate card is also kept in the "Acct Rate History" tab of the Google Sheet.</div>`;
+    $('rcDel').onclick = () => { if(!confirm('Remove ' + c + ' from the rate card?')) return; delete DRAFT.kg[c]; RC_SEL = KGC()[0] || '__sr'; dirty(); drawRC(); };
+    $('ckB').onchange = e => { CHK.b = e.target.value; drawRC(); }; $('ckZ').onchange = e => { CHK.z = e.target.value; drawRC(); }; $('ckM').onchange = e => { CHK.m = e.target.value; drawRC(); };
+  } else if(RC_SEL === '__sr'){
+    const s = DRAFT.sr;
+    M.innerHTML = `<h3>Shiprocket · rate card</h3><div class="cap">A · Rate by zone (for estimates)</div>
+     <table style="max-width:820px"><tr><th>Zone</th><th>₹ first 0.5 kg</th><th>₹ each extra 0.5 kg</th><th>Which pincodes</th></tr>${['b','m','o'].map(z => `<tr><td><b>${ZN[z]}</b></td><td>${inp('sr.first.' + z, s.first[z])}</td><td>${inp('sr.add.' + z, s.add[z])}</td><td class="note" style="margin:0">${z === 'b' ? esc(DRAFT.zones.blr) : z === 'm' ? esc(DRAFT.zones.metro) : 'all other pincodes'}</td></tr>`).join('')}</table>
+     <div class="cap">B · Rules</div><table style="max-width:520px"><tr><td>Volume ÷</td><td>${inp('sr.dv', s.dv)}</td></tr><tr><td>Minimum kg</td><td>${inp('sr.mn', s.mn)}</td></tr><tr><td>GST %</td><td>${inp('sr.g', s.g)}</td></tr>
+      <tr><td>When the order was booked on Shiprocket</td><td><select data-p="sr.actual"><option value="1"${s.actual !== false ? ' selected' : ''}>use the charge shown at booking</option><option value="0"${s.actual === false ? ' selected' : ''}>always use these rates</option></select></td></tr></table>
+     <div class="note">Metro cities are set in "Zones &amp; modes".</div>`;
+  } else if(RC_SEL === '__pi'){
+    M.innerHTML = `<h3>Porter · In-house · Store Pickup</h3><table style="max-width:760px;margin-top:10px">
+     <tr><td><b>Porter</b></td><td>Estimate per order ₹ ${inp('porter.est', DRAFT.porter.est)}<div class="note">Leave empty to type each Porter fare in Unassigned (or upload the Porter statement as a bill).</div></td></tr>
+     <tr><td><b>In-house</b></td><td>Cost per trip ₹ ${inp('inhouse.trip', DRAFT.inhouse.trip)} <select data-p="inhouse.split"><option value="1"${DRAFT.inhouse.split !== false ? ' selected' : ''}>split across that day's In-house orders</option><option value="0"${DRAFT.inhouse.split === false ? ' selected' : ''}>per order</option></select><div class="note">Fuel + delivery person for one trip.</div></td></tr>
+     <tr><td><b>Store Pickup</b></td><td>₹0 (client collects)</td></tr></table>`;
+  } else if(RC_SEL === '__zm'){
+    const mk = Object.keys(DRAFT.modes);
+    M.innerHTML = `<h3>Zones &amp; modes</h3><div class="cap">Zones (pincode starts with)</div><table style="max-width:820px"><tr><td style="width:160px"><b>Bangalore</b></td><td><input type="text" data-p="zones.blr" value="${esc(DRAFT.zones.blr)}" style="width:100%"></td></tr><tr><td><b>Metro</b> (Shiprocket)</td><td><input type="text" data-p="zones.metro" value="${esc(DRAFT.zones.metro)}" style="width:100%"><div class="note">Delhi NCR 110 / 120-122 / 201, Mumbai 400-401, Chennai 600, Kolkata 700, Hyderabad 500, Pune 411. Everything else = Outstation.</div></td></tr></table>
+     <div class="cap">Mode of shipping on the label → STD / EXP</div><table style="max-width:520px">${mk.map(m => `<tr><td>${esc(m)}</td><td><select data-p="modes.${m}"><option value="s"${DRAFT.modes[m] === 's' ? ' selected' : ''}>STD</option><option value="e"${DRAFT.modes[m] === 'e' ? ' selected' : ''}>EXP</option></select></td></tr>`).join('')}<tr><td>Anything else / empty</td><td><select data-p="defMode"><option value="s"${DRAFT.defMode === 's' ? ' selected' : ''}>STD</option><option value="e"${DRAFT.defMode === 'e' ? ' selected' : ''}>EXP</option></select></td></tr></table>`;
+  } else if(RC_SEL === '__pw'){
+    M.innerHTML = `<h3>Change the rate card password</h3><div style="max-width:360px"><label class="lab" style="display:block;margin:10px 0 4px">Current password</label><input type="password" id="cp0" style="width:100%"><label class="lab" style="display:block;margin:10px 0 4px">New password (6+ characters)</label><input type="password" id="cp1" style="width:100%"><label class="lab" style="display:block;margin:10px 0 4px">New password again</label><input type="password" id="cp2" style="width:100%"><div class="err" id="cpE"></div><button class="btn p" id="cpGo">Change password</button></div>`;
+    $('cpGo').onclick = async () => { if($('cp1').value.length < 6){ $('cpE').textContent = 'At least 6 characters.'; return; } if($('cp1').value !== $('cp2').value){ $('cpE').textContent = 'The new passwords are not the same.'; return; } $('cpGo').disabled = true; const r = await post({ op:'unlock', pass:$('cp0').value, newPass:$('cp1').value }).catch(() => null); $('cpGo').disabled = false; if(r && r.ok){ TOK = r.tok; TOK_END = Date.now() + 30 * 60000; try{ sessionStorage.setItem('boxup.acct.tok', JSON.stringify({ tok:TOK, end:TOK_END })); }catch(e){} $('cpE').textContent = ''; ['cp0','cp1','cp2'].forEach(i => $(i).value = ''); toast('Password changed'); } else $('cpE').textContent = (r && r.error) || 'Could not change it.'; };
+  }
+  M.querySelectorAll('[data-p]').forEach(el => { el.onchange = el.oninput = () => { setPath(el.dataset.p, el.value); dirty(); if(el.tagName === 'SELECT' || RC_SEL.startsWith('__') === false) { clearTimeout(drawRC.t); drawRC.t = setTimeout(() => { const a = document.activeElement, p = a && a.dataset && a.dataset.p, pos = a && a.selectionStart; drawRC(); if(p){ const n = $('rcMain').querySelector(`[data-p="${CSS.escape(p)}"]`); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} } } }, 450); } }; });
+}
+const CHK = { b:'10×10 · 2', z:'o', m:'s' };
+function setPath(path, val){
+  const parts = path.split('.').map(p => p.replace(/․/g, '.'));
+  if(parts[0] === 'kg'){ const c = parts[1]; let o = DRAFT.kg[c]; const rest = parts.slice(2); for(let i = 0; i < rest.length - 1; i++) o = o[rest[i]]; o[rest[rest.length - 1]] = val; return; }
+  if(parts[0] === 'modes'){ DRAFT.modes[parts.slice(1).join('.')] = val; return; }
+  let o = DRAFT; for(let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+  const last = parts[parts.length - 1];
+  o[last] = (last === 'actual' || last === 'split') ? val === '1' : val;
+}
+function dirty(){ RC_DIRTY = true; $('rcDirty').textContent = '● not saved'; }
+
+/* ---------- modal + toast ---------- */
+function modal(html){ $('mbox').innerHTML = html; $('mod').hidden = false; $('mbox').onkeydown = null; $('mbox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
+function closeModal(){ $('mod').hidden = true; $('mbox').innerHTML = ''; }
+$('mod').onclick = e => { if(e.target.id === 'mod') closeModal(); };
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('mod').hidden) closeModal(); });
+function toast(t){ const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17321f;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.25)'; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+/* ---------- start ---------- */
+try{ const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if(c && c.ok){ apply(c); $('upd').textContent = 'Saved copy · refreshing…'; } }catch(e){}
+if(!RAW.length) renderAll();
+load();
+</script>
+</body>
+</html>
