@@ -42,10 +42,16 @@ input.in{width:70px;font-weight:700}input.in.w{width:110px}
 .side .ci{padding:9px 12px;border-radius:9px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#f7f4ec}.side .ci.on{background:var(--g);color:#fff}.side .ci b{font-size:13px}.side .ci small{display:block;font-size:11px;opacity:.75}.side .ci span{font-weight:900}
 .drop{background:#fff3d6;border:1.5px dashed var(--gold);border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.drop.over{background:#ffe9b0}
 .res{background:#e3f1e6;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.res[hidden]{display:none}
-.mxw{overflow-x:auto}.mxt{font-size:12.5px}.mxt th{white-space:nowrap}.mxt th.ms,.mxt th.me{text-align:center;font-size:11px;background:#24452e}.mxt th.ms{color:#cfe3ff}.mxt th.me{color:#ffd9b0}
-.mxt td{vertical-align:top;border-left:1px solid #f1ece0}.mxt td.mxc{min-width:112px}.mxt td.bx{min-width:110px}.mxt td.bx small{display:block}
-.mxt .l{display:flex;justify-content:space-between;gap:8px;color:#5d6b62;font-size:11.5px}.mxt .l.fl{color:#1d2a22;font-weight:900;font-size:14px;border-top:1.5px solid #17321f;margin-top:3px;padding-top:2px}.mxt .kg{color:#9aa39d;font-size:10.5px;margin-top:2px}
-.mxt td.na{color:#bbb;text-align:center;vertical-align:middle;font-size:11.5px}.mxt tr.mxg td{background:#f4f1e8;color:#a07a1f;font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px}
+.mxtop{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 2px}.mxtop div{height:1px}
+.mxw{overflow:auto;max-height:calc(100vh - 210px);border:1px solid #e8e1d0;border-radius:8px}
+.mxt{width:auto;font-size:12px;border-collapse:separate;border-spacing:0}.mxt th{white-space:nowrap;position:sticky;top:0;z-index:2;text-align:center;padding:5px 6px}
+.mxt tr.h2 th{top:27px;font-size:10.5px;background:#24452e;padding:3px 6px}.mxt tr.h2 th.ms{color:#cfe3ff}.mxt tr.h2 th.me{color:#ffd9b0}
+.mxt th.sr{background:#3b2f6b}.mxt tr.h2 th.sr{background:#4a3d80}.mxt th.bxh{left:0;z-index:3;text-align:left}
+.mxt td{vertical-align:top;border-left:1px solid #f1ece0;border-bottom:1px solid #eee6d6;padding:4px 6px}.mxt td.mxc{min-width:78px}
+.mxt td.bx{position:sticky;left:0;background:#fff;z-index:1;min-width:92px;font-size:12px}.mxt td.bx small{display:block;font-size:10.5px}
+.mxt .l{display:flex;justify-content:space-between;gap:6px;color:#5d6b62;font-size:10.5px;line-height:1.35}.mxt .l.fl{color:#1d2a22;font-weight:900;font-size:13px;border-top:1.5px solid #17321f;margin-top:2px;padding-top:1px}.mxt .kg{color:#9aa39d;font-size:10px}.mxt .l span{white-space:nowrap}
+.mxt td.na{color:#bbb;text-align:center;vertical-align:middle;font-size:11px}.mxt tr.mxg td{background:#f4f1e8;color:#a07a1f;font-weight:800;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;position:sticky;left:0}
+.mxt td.srv{background:#faf8ff}.mxt td.best{background:#e3f1e6}
 .step{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e3ddcf;font-size:13px}.step.st{font-weight:800;border-bottom:1px dashed #e3ddcf;border-top:2px solid var(--g);margin-top:2px}.step.t{font-weight:800;font-size:15px;border:0;border-top:2px solid var(--g);padding-top:7px}
 .qbox{background:#f7f4ec;border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .more{text-align:center;margin-top:10px}
@@ -230,7 +236,7 @@ let RAW = [], ROWS = [], PAYS = [], IHDAY = {}, META = { at:'', hasPass:false },
 function canon(r){
   const c = String(r.cr || '').toLowerCase();
   if(r.sp || /store\s*pick/.test(c)) return 'Store Pickup';
-  if(r.sr) return 'Shiprocket';
+  if(r.sr || /^SR-/i.test(String(r.batch || '')) || /xpressbees|delhivery|ekart|shadowfax|ecom\s*express|amazon\s*shipping|smartr/.test(c)) return 'Shiprocket';   // Shiprocket bulk sheets (Batch SR-…) and Shiprocket-only couriers
   if(/anjani/.test(c)) return 'Shree Anjani'; if(/maruth|maruti/.test(c)) return 'Shree Maruthi'; if(/mark/.test(c)) return 'Mark Express';
   if(/dtdc/.test(c)) return 'DTDC'; if(/professional/.test(c)) return 'The Professional'; if(/blue\s*dart/.test(c)) return 'Blue Dart';
   if(/porter/.test(c)) return 'Porter'; if(/in.?house/.test(c)) return 'In-house'; if(/jabbar/.test(c)) return 'Jabbar Travellers';
@@ -256,7 +262,7 @@ function build(){
 }
 const CACHE = 'boxup.acct.cache';
 function apply(d){
-  RAW = d.rows || []; PAYS = d.pays || [];
+  RAW = d.rows || []; PAYS = d.pays || []; SRM = d.srm || null;
   META = { at: (d.rates && d.rates.at) || '', hasPass: !!(d.rates && d.rates.hasPass) };
   if(!RC_DIRTY) RATES = mergeRates(d.rates && d.rates.rates);
   build(); renderAll();
@@ -463,22 +469,32 @@ function rQuote(){
 }
 
 /* =================== 4. BOX PRICE MATRIX =================== */
-const MX = { z:'n' };
+const MX = { z:'n' }; let SRM = null;
+/* Shiprocket website rates (rebuilt daily by the Google Sheet): rate already includes GST */
+function srmCell(z, box, fam, m){
+  const c = SRM && SRM.z && SRM.z[z] && SRM.z[z][box], x = c && c[fam + '|' + m]; if(!x) return { miss:'—' };
+  const tot = x.r, pre = tot / 1.18; return { tot, fr: pre, fu: 0, dk: 0, gst: tot - pre, gp: 18, kg: c.kg, sr: x.n };
+}
 function rMx(){
-  const cs = Object.keys(RATES.kg);
+  const cs = Object.keys(RATES.kg), fams = (SRM && SRM.fam) || ['BlueDart','DTDC','Xpressbees','Delhivery','India Post'];
   if(!ZN2[MX.z] || MX.z === '') MX.z = 'n';
-  const cell = (p, mn) => p.miss ? '<td class="na">—</td>' : `<td class="mxc${Math.abs(p.tot - mn) < 0.005 ? ' best' : ''}"><div class="l"><span>Price</span><span>${R2(p.fr + p.fu + p.dk)}</span></div><div class="l"><span>GST ${p.gp}%</span><span>${R2(p.gst)}</span></div><div class="l fl"><span>Final</span><span>${R(p.tot)}</span></div><div class="kg">${p.kg} kg</div></td>`;
-  let grp = '';
+  const cell = (p, mn, sr) => p.miss ? `<td class="na${sr ? ' srv' : ''}">—</td>` : `<td class="mxc${sr ? ' srv' : ''}${Math.abs(p.tot - mn) < 0.005 ? ' best' : ''}"${p.sr ? ` title="${esc(p.sr)}"` : ''}><div class="l"><span>Price</span><span>${R2(p.fr + p.fu + p.dk)}</span></div><div class="l"><span>GST</span><span>${R2(p.gst)}</span></div><div class="l fl"><span>Final</span><span>${R(p.tot)}</span></div><div class="kg">${p.kg} kg</div></td>`;
+  let grp = ''; const ncol = (cs.length + fams.length) * 2 + 1;
   const body = BOXES.map(bx => { const b = { t:bx[0], l:bx[1], b:bx[2], h:bx[3], n:1 };
     const ps = cs.flatMap(c => ['s','e'].map(m => { const p = calcKg(c, [b], MX.z, m); if(!p.miss) p.gp = num(RATES.kg[c].g) || 0; return p; }));
-    const ok = ps.filter(p => !p.miss).map(p => p.tot); const mn = ok.length ? Math.min(...ok) : -1;
-    const g = bx[0].split(' ')[0], head = g !== grp ? `<tr class="mxg"><td colspan="${cs.length * 2 + 2}">${esc(g)} boxes</td></tr>` : ''; grp = g;
-    return head + `<tr><td class="bx"><b>${bx[0]}</b><small>${bx[1]}×${bx[2]}×${bx[3]} cm</small></td>${ps.map(p => cell(p, mn)).join('')}<td class="na">past orders<br>by pincode</td></tr>`; }).join('');
-  $('v-mx').innerHTML = `<div class="row mb"><h3>Box price matrix</h3><span class="lab">ZONE</span><div class="seg" id="mxZ">${[['b','Bangalore'],['s','South'],['n','North']].map(x => `<button data-z="${x[0]}" class="${MX.z === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div><div style="flex:1"></div><span class="note" style="margin:0">price per box · Final = Price + GST</span><button class="btn" id="mxXl">&#11123; Export matrix</button></div>
-   <div class="cap">Every box × every courier · ${ZN2[MX.z]} · STD and EXP · cheapest in green</div>
-   <div class="mxw"><table class="mxt"><tr><th rowspan="2">Box</th>${cs.map(c => `<th colspan="2">${esc(c)}</th>`).join('')}<th rowspan="2">Shiprocket</th></tr><tr>${cs.map(() => '<th class="ms">STD</th><th class="me">EXP</th>').join('')}</tr>${body}</table></div>
-   <div class="note">Price = freight + fuel + docket. Final = Price + GST. "—" = rate not set yet. Shiprocket is priced from past orders to the same pincode.</div>`;
+    const qs = fams.flatMap(f => ['s','e'].map(m => srmCell(MX.z, bx[0], f, m)));
+    const ok = ps.concat(qs).filter(p => !p.miss).map(p => p.tot); const mn = ok.length ? Math.min(...ok) : -1;
+    const g = bx[0].split(' ')[0], head = g !== grp ? `<tr class="mxg"><td colspan="${ncol}">${esc(g)} boxes</td></tr>` : ''; grp = g;
+    return head + `<tr><td class="bx"><b>${bx[0]}</b><small>${bx[1]}×${bx[2]}×${bx[3]} cm</small></td>${ps.map(p => cell(p, mn)).join('')}${qs.map(p => cell(p, mn, 1)).join('')}</tr>`; }).join('');
+  const srAt = SRM && SRM.at ? 'Shiprocket rates from the website · updated ' + esc(SRM.at) : 'Shiprocket rates not loaded yet';
+  $('v-mx').innerHTML = `<div class="row mb"><h3>Box price matrix</h3><span class="lab">ZONE</span><div class="seg" id="mxZ">${[['b','Bangalore'],['s','South'],['n','North']].map(x => `<button data-z="${x[0]}" class="${MX.z === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div><div style="flex:1"></div><span class="note" style="margin:0">${srAt}</span><button class="btn sm" id="mxSr">&#8635; Update Shiprocket rates</button><button class="btn" id="mxXl">&#11123; Export matrix</button></div>
+   <div class="mxtop" id="mxTop"><div></div></div>
+   <div class="mxw" id="mxW"><table class="mxt"><tr><th class="bxh" rowspan="2">Box</th>${cs.map(c => `<th colspan="2">${esc(c)}</th>`).join('')}${fams.map(f => `<th class="sr" colspan="2">${esc(f)} · Shiprocket</th>`).join('')}</tr><tr class="h2">${cs.map(() => '<th class="ms">STD</th><th class="me">EXP</th>').join('')}${fams.map(() => '<th class="ms sr">STD</th><th class="me sr">EXP</th>').join('')}</tr>${body}</table></div>
+   <div class="note">Price = freight + fuel + docket. Final = Price + GST. Cheapest per box in green. Shiprocket columns (purple) = today's website rate for ${ZN2[MX.z]} (sample pincode ${MX.z === 'b' ? '560001' : MX.z === 's' ? '600001' : '110001'}), STD = Surface, EXP = Air; it already includes GST. "—" = not set / not offered.</div>`;
+  const top = $('mxTop'), w = $('mxW'); top.firstChild.style.width = w.scrollWidth + 'px';
+  let lock = 0; top.onscroll = () => { if(lock) return; lock = 1; w.scrollLeft = top.scrollLeft; lock = 0; }; w.onscroll = () => { if(lock) return; lock = 1; top.scrollLeft = w.scrollLeft; lock = 0; };
   $('mxZ').onclick = e => { const b = e.target.closest('[data-z]'); if(b){ MX.z = b.dataset.z; rMx(); } };
+  $('mxSr').onclick = async () => { const b = $('mxSr'); b.disabled = true; b.textContent = 'Getting rates… (about 1 min)'; try{ const r = await post({ op:'srm' }); if(r && r.ok){ SRM = r.srm; toast('Shiprocket rates updated'); } else toast((r && r.error) || 'Could not get rates'); }catch(e){ toast('Could not reach the Google Sheet'); } rMx(); };
   $('mxXl').onclick = exportMatrix;
 }
 
@@ -676,12 +692,14 @@ function exportMatrix(){
   const wb = XLSX.utils.book_new(), cs = Object.keys(RATES.kg);
   ['b','s','n'].forEach(z => {
     const h1 = [{ v:'Box', s:XS.h }, { v:'L×B×H cm', s:XS.h }], h2 = [{ v:'', s:XS.h }, { v:'', s:XS.h }];
-    cs.forEach(c => ['s','e'].forEach(m => ['Price','GST','Final'].forEach((k, i) => { h1.push({ v: i === 0 ? c + ' ' + MN[m] : '', s:XS.h }); h2.push({ v:k, s:XS.h }); })));
+    const fams = (SRM && SRM.fam) || [];
+    cs.concat(fams.map(f => f + ' · Shiprocket')).forEach(c => ['s','e'].forEach(m => ['Price','GST','Final'].forEach((k, i) => { h1.push({ v: i === 0 ? c + ' ' + MN[m] : '', s:XS.h }); h2.push({ v:k, s:XS.h }); })));
     const rows = [[{ v:`Box price per courier · ${ZN2[z]} · STD and EXP · Price (freight + fuel + docket), GST, Final`, s:XS.t }], [], h1, h2];
     BOXES.forEach(bx => { const b = { t:bx[0], l:bx[1], b:bx[2], h:bx[3], n:1 }, r = [bx[0], `${bx[1]}×${bx[2]}×${bx[3]}`];
-      cs.forEach(c => ['s','e'].forEach(m => { const p = calcKg(c, [b], z, m); if(p.miss) r.push('', '', ''); else r.push({ v:Math.round((p.fr + p.fu + p.dk) * 100) / 100, s:XS.n }, { v:Math.round(p.gst * 100) / 100, s:XS.n }, { v:Math.round(p.tot * 100) / 100, s:XS.n }); }));
+      const put = p => { if(p.miss) r.push('', '', ''); else r.push({ v:Math.round((p.fr + p.fu + p.dk) * 100) / 100, s:XS.n }, { v:Math.round(p.gst * 100) / 100, s:XS.n }, { v:Math.round(p.tot * 100) / 100, s:XS.n }); };
+      cs.forEach(c => ['s','e'].forEach(m => put(calcKg(c, [b], z, m)))); fams.forEach(f => ['s','e'].forEach(m => put(srmCell(z, bx[0], f, m))));
       rows.push(r); });
-    XLSX.utils.book_append_sheet(wb, sheetFrom(rows, [14, 16].concat(cs.flatMap(() => [11, 10, 11, 11, 10, 11]))), ZN2[z]);
+    XLSX.utils.book_append_sheet(wb, sheetFrom(rows, [14, 16].concat(cs.concat(fams).flatMap(() => [11, 10, 11, 11, 10, 11]))), ZN2[z]);
   });
   XLSX.writeFile(wb, 'BoxUp Box price matrix.xlsx');
 }
