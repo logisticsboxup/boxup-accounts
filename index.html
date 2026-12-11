@@ -42,6 +42,7 @@ input.in{width:70px;font-weight:700}input.in.w{width:110px}
 .side .ci{padding:9px 12px;border-radius:9px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#f7f4ec}.side .ci.on{background:var(--g);color:#fff}.side .ci b{font-size:13px}.side .ci small{display:block;font-size:11px;opacity:.75}.side .ci span{font-weight:900}
 .drop{background:#fff3d6;border:1.5px dashed var(--gold);border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.drop.over{background:#ffe9b0}
 .res{background:#e3f1e6;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.res[hidden]{display:none}
+.srgrp{cursor:pointer}.srgrp td{background:#f3f0ff}.srgrp .car{display:inline-block;width:16px;color:#4a3d80}.srsub td{background:#fbfaff;font-size:12.3px}.srsub td:first-child{padding-left:30px;color:#4a3d80}.t-sr{background:#4a3d80;color:#fff}
 .mxtop{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 2px}.mxtop div{height:1px}
 .mxw{overflow:auto;max-height:calc(100vh - 210px);border:1px solid #e8e1d0;border-radius:8px}
 .mxt{width:auto;font-size:12px;border-collapse:separate;border-spacing:0}.mxt th{white-space:nowrap;position:sticky;top:0;z-index:2;text-align:center;padding:5px 6px}
@@ -236,17 +237,26 @@ let RAW = [], ROWS = [], PAYS = [], IHDAY = {}, META = { at:'', hasPass:false },
 function canon(r){
   const c = String(r.cr || '').toLowerCase();
   if(r.sp || /store\s*pick/.test(c)) return 'Store Pickup';
-  if(r.sr || /^SR-/i.test(String(r.batch || '')) || /xpressbees|delhivery|ekart|shadowfax|ecom\s*express|amazon\s*shipping|smartr/.test(c)) return 'Shiprocket';   // Shiprocket bulk sheets (Batch SR-…) and Shiprocket-only couriers
+  if(r.sr || /^SR-/i.test(String(r.batch || '')) || /blue\s*dart|india\s*post|speed\s*post|xpressbees|xpress\s*bees|ekart|shadowfax|ecom\s*express|amazon\s*shipping|smartr/.test(c)) return 'Shiprocket';   // Shiprocket bulk sheets (Batch SR-…) and Shiprocket-only couriers
   if(/anjani/.test(c)) return 'Shree Anjani'; if(/maruth|maruti/.test(c)) return 'Shree Maruthi'; if(/mark/.test(c)) return 'Mark Express';
   if(/dtdc/.test(c)) return 'DTDC'; if(/professional/.test(c)) return 'The Professional'; if(/blue\s*dart/.test(c)) return 'Blue Dart';
   if(/porter/.test(c)) return 'Porter'; if(/in.?house/.test(c)) return 'In-house'; if(/jabbar/.test(c)) return 'Jabbar Travellers';
   if(!c || /no courier/.test(c)) return '(no courier)';
   return String(r.cr).trim();
 }
+/* the courier inside Shiprocket: known names first; any new one (e.g. Shadowfax) becomes its own entry automatically */
+const SR_SUBS = [['BlueDart', /blue\s*dart/i], ['DTDC', /dtdc/i], ['Delhivery', /delhivery/i], ['Xpressbees', /xpress\s*bees/i], ['India Post', /india\s*post|speed\s*post/i], ['Ekart', /ekart/i], ['Shadowfax', /shadowfax/i], ['Ecom Express', /ecom\s*express/i], ['Amazon Shipping', /amazon/i]];
+function srSub(r){
+  const t = [r.sr && r.sr.svc, r.cr].filter(Boolean).join(' ');
+  const k = SR_SUBS.find(x => x[1].test(t)); if(k) return k[0];
+  const n = String(r.cr || (r.sr && r.sr.svc) || '').replace(/shiprocket/ig, '').replace(/\b(surface|air|express|standard|lite|economy|prime|\d+(\.\d+)?\s*kgs?)\b/ig, '').replace(/[-·()]/g, ' ').replace(/\s+/g, ' ').trim();
+  return n ? n.replace(/\b\w/g, x => x.toUpperCase()) : 'Other';
+}
+const cLabel = o => o.c === 'Shiprocket' && o.sub ? 'Shiprocket · ' + o.sub : o.c;
 function build(){
   // a reprint of the same order (same ID, person, courier, AWB) is counted once: the latest print
   const seen = {}; DUPS = 0;
-  const list = RAW.map(r => Object.assign({}, r, { c: canon(r) })).sort((a, b) => b.ts - a.ts);
+  const list = RAW.map(r => { const c = canon(r); return Object.assign({}, r, { c, sub: c === 'Shiprocket' ? srSub(r) : '' }); }).sort((a, b) => b.ts - a.ts);
   ROWS = [];
   list.forEach(o => {
     const key = [o.oid.toLowerCase(), String(o.name).toLowerCase().trim(), o.c, String(o.awb).trim()].join('|');
@@ -302,6 +312,7 @@ const COURIERS = () => [...new Set(ROWS.map(o => o.c))].sort((a, b) => a.localeC
 
 /* =================== 1. SUMMARY =================== */
 let SUM_M = '';
+let SUM_SR = true;
 function rSum(){
   const ms = months(); if(!SUM_M) SUM_M = ms[0] || '';
   const inM = o => !SUM_M || o.mk === SUM_M;
@@ -311,6 +322,8 @@ function rSum(){
   const payIn = c => PAYS.filter(p => p.courier === c && (!SUM_M || p.date.slice(0, 7) === SUM_M)).reduce((s, p) => s + p.amount, 0);
   const balAll = c => ROWS.filter(o => o.c === c && !o.p.miss).reduce((s, o) => s + o.p.tot, 0) - PAYS.filter(p => p.courier === c).reduce((s, p) => s + p.amount, 0);
   const list = Object.values(by).sort((a, b) => b.tot - a.tot), mx = Math.max(1, ...list.map(x => x.tot));
+  const subs = {}; rows.filter(o => o.c === 'Shiprocket').forEach(o => { const b = subs[o.sub] = subs[o.sub] || { c:o.sub, n:0, bx:0, tot:0, bill:0, est:0, miss:0 }; b.n++; b.bx += o.boxN; if(o.p.miss) b.miss++; else { b.tot += o.p.tot; if(o.p.src === 'bill') b.bill += o.p.tot; else if(o.p.src !== 'free') b.est += o.p.tot; } });
+  const subRows = () => Object.values(subs).sort((a, b) => b.tot - a.tot || b.n - a.n).map(x => `<tr class="srsub"><td>${esc(x.c)} · Shiprocket</td><td class="n">${x.n}</td><td class="n">${x.bx}</td><td class="n">${R(x.tot)}</td><td><span class="bar" style="width:${Math.round(140 * x.tot / mx)}px;opacity:.55"></span></td><td class="n">${x.bill ? R(x.bill) : '—'}</td><td class="n">${x.est ? R(x.est) : '—'}</td><td class="n">${x.miss ? `<span class="tag t-red">${x.miss}</span>` : '—'}</td><td></td><td></td></tr>`).join('');
   const T = list.reduce((a, x) => ({ n:a.n + x.n, bx:a.bx + x.bx, tot:a.tot + x.tot, miss:a.miss + x.miss }), { n:0, bx:0, tot:0, miss:0 });
   const zm = {}; rows.filter(o => !o.p.miss && o.p.tot > 0).forEach(o => { const k = (o.c === 'Shiprocket' ? ZN[o.z || 'o'] + ' (Shiprocket)' : ['Porter','In-house'].includes(o.c) ? o.c : (ZN2[o.zk] || '—') + ' · ' + MN[o.m]); const x = zm[k] = zm[k] || { n:0, bx:0, tot:0 }; x.n++; x.bx += o.boxN; x.tot += o.p.tot; });
   const co = {}; rows.filter(o => !o.p.miss).forEach(o => { const x = co[o.client] = co[o.client] || { n:0, bx:0, tot:0 }; x.n++; x.bx += o.boxN; x.tot += o.p.tot; });
@@ -321,7 +334,7 @@ function rSum(){
   <div class="kpis"><div class="k"><small>Spend ${esc(mLabel(SUM_M))}</small><b>${R(T.tot)}</b></div><div class="k"><small>Dispatches</small><b>${T.n.toLocaleString('en-IN')}</b></div><div class="k"><small>Boxes</small><b>${T.bx.toLocaleString('en-IN')}</b></div><div class="k"><small>Avg / box</small><b>${T.bx ? R(T.tot / T.bx) : '—'}</b></div><div class="k"><small>Not priced yet</small><b style="color:var(--red)">${T.miss.toLocaleString('en-IN')}</b><i>see Unassigned</i></div><div class="k"><small>Paid ${esc(mLabel(SUM_M))}</small><b>${R(payRows.reduce((s, p) => s + p.amount, 0))}</b></div></div>
   <div class="cap">A · By courier and bill check</div>
   <table><tr><th>Courier</th><th class="n">Orders</th><th class="n">Boxes</th><th class="n">Our ledger</th><th></th><th class="n">From courier bill</th><th class="n">Estimated</th><th class="n">Not priced</th><th class="n">Paid (month)</th><th class="n">Balance (all time)</th></tr>
-  ${list.map(x => `<tr><td><b>${esc(x.c)}</b></td><td class="n">${x.n}</td><td class="n">${x.bx}</td><td class="n"><b>${R(x.tot)}</b></td><td><span class="bar" style="width:${Math.round(140 * x.tot / mx)}px"></span></td><td class="n">${x.bill ? R(x.bill) : '—'}</td><td class="n">${x.est ? R(x.est) : '—'}</td><td class="n">${x.miss ? `<span class="tag t-red">${x.miss}</span>` : '—'}</td><td class="n">${R(payIn(x.c))}</td><td class="n"><b>${R(balAll(x.c))}</b></td></tr>`).join('') || '<tr><td colspan="10" class="empty">No dispatches in this month.</td></tr>'}
+  ${list.map(x => `<tr${x.c === 'Shiprocket' ? ' class="srgrp" id="srTog"' : ''}><td><b>${x.c === 'Shiprocket' ? `<span class="car">${SUM_SR ? '▾' : '▸'}</span>` : ''}${esc(x.c)}</b>${x.c === 'Shiprocket' ? ` <span class="tag t-sr">${Object.keys(subs).length} courier${Object.keys(subs).length === 1 ? '' : 's'}</span>` : ''}</td><td class="n">${x.n}</td><td class="n">${x.bx}</td><td class="n"><b>${R(x.tot)}</b></td><td><span class="bar" style="width:${Math.round(140 * x.tot / mx)}px"></span></td><td class="n">${x.bill ? R(x.bill) : '—'}</td><td class="n">${x.est ? R(x.est) : '—'}</td><td class="n">${x.miss ? `<span class="tag t-red">${x.miss}</span>` : '—'}</td><td class="n">${R(payIn(x.c))}</td><td class="n"><b>${R(balAll(x.c))}</b></td></tr>${x.c === 'Shiprocket' && SUM_SR ? subRows() : ''}`).join('') || '<tr><td colspan="10" class="empty">No dispatches in this month.</td></tr>'}
   <tr style="background:#f7f4ec;font-weight:800"><td>Total</td><td class="n">${T.n}</td><td class="n">${T.bx}</td><td class="n">${R(T.tot)}</td><td colspan="6"></td></tr></table>
   <div class="note">"From courier bill" = charges filled by uploading the courier's bill (Unassigned tab). "Estimated" = worked out from the rate card. Balance = all charges so far minus all payments recorded.</div>
   <div class="grid3" style="margin-top:6px">
@@ -331,6 +344,7 @@ function rSum(){
    <div><div class="cap">E · Last 6 months</div><div class="bars">${last6.map(x => `<div class="${x.m === SUM_M ? 'cur' : ''}"><b>${R(x.t)}</b><span style="height:${Math.max(3, Math.round(160 * x.t / m6))}px"></span>${mLabel(x.m).slice(0, 3)}</div>`).join('')}</div></div>
   </div>`;
   $('sumM').onchange = e => { SUM_M = e.target.value; rSum(); };
+  if($('srTog')) $('srTog').onclick = () => { SUM_SR = !SUM_SR; rSum(); };
   $('payBtn').onclick = payModal;
   $('sumXl').onclick = () => exportLedger(SUM_M);
   $('v-sum').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if(!confirm('Delete this payment entry?')) return; b.disabled = true; const r = await post({ op:'pay', del:b.dataset.del }).catch(() => null); if(r && r.ok){ PAYS = PAYS.filter(p => p.id !== b.dataset.del); rSum(); } else { alert('Could not delete.'); b.disabled = false; } });
@@ -356,7 +370,7 @@ function payModal(){
 const LF = { m:'', c:'', co:'', z:'', md:'', st:'', q:'' }; let LED_N = 200, LED_OPEN = null;
 function ledRows(){
   const q = LF.q.trim().toLowerCase();
-  return ROWS.filter(o => (!LF.m || o.mk === LF.m) && (!LF.c || o.c === LF.c) && (!LF.co || o.client === LF.co) && (!LF.z || zc(o) === LF.z) && (!LF.md || (o.m === LF.md && !['Porter','In-house','Store Pickup','Shiprocket'].includes(o.c)))
+  return ROWS.filter(o => (!LF.m || o.mk === LF.m) && (!LF.c || o.c === LF.c || (LF.c.startsWith('SR:') && o.c === 'Shiprocket' && o.sub === LF.c.slice(3))) && (!LF.co || o.client === LF.co) && (!LF.z || zc(o) === LF.z) && (!LF.md || (o.m === LF.md && !['Porter','In-house','Store Pickup','Shiprocket'].includes(o.c)))
     && (!LF.st || (LF.st === 'miss' ? !!o.p.miss : LF.st === 'calc' ? (!o.p.miss && o.p.src === 'calc') : (!o.p.miss && o.p.src === LF.st)))
     && (!q || (o.oid + ' ' + o.awb + ' ' + o.name + ' ' + o.client + ' ' + o.city + ' ' + o.pin).toLowerCase().includes(q)));
 }
@@ -369,7 +383,7 @@ function rLed(){
   const sel = (id, v, opts, all) => `<select id="${id}"><option value="">${all}</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
   $('v-led').innerHTML = `
   <div class="kpis"><div class="k"><small>Spend</small><b>${R(tot)}</b><i>${esc(mLabel(LF.m))}</i></div><div class="k"><small>Dispatches</small><b>${rows.length.toLocaleString('en-IN')}</b></div><div class="k"><small>Boxes (priced)</small><b>${bx.toLocaleString('en-IN')}</b></div><div class="k"><small>Avg / box</small><b>${bx ? R(tot / bx) : '—'}</b></div><div class="k"><small>STD / EXP</small><b>${kgRows.length ? Math.round(100 * sN / kgRows.length) + ' / ' + (100 - Math.round(100 * sN / kgRows.length)) : '—'}</b><i>% of courier orders</i></div><div class="k"><small>Not priced</small><b style="color:var(--red)">${(rows.length - pr.length).toLocaleString('en-IN')}</b><i>box / rate / pincode missing</i></div></div>
-  <div class="row mb">${monthSel('lfM', LF.m, true)}${sel('lfC', LF.c, COURIERS().map(c => [c, c]), 'All couriers')}${sel('lfCo', LF.co, cos.map(c => [c, c]), 'All companies')}${sel('lfZ', LF.z, [['b','Bangalore'],['s','South'],['n','North'],['m','Metro (Shiprocket)'],['o','Outstation (Shiprocket)']], 'Zone: all')}${sel('lfMd', LF.md, [['s','STD'],['e','EXP']], 'Mode: all')}${sel('lfSt', LF.st, [['calc','Calculated'],['bill','From bill'],['sr','Shiprocket actual'],['srpin','SR pincode avg'],['srcity','SR city avg'],['manual','Typed'],['est','Estimate'],['trip','Trip split'],['miss','Not priced']], 'Source: all')}
+  <div class="row mb">${monthSel('lfM', LF.m, true)}${sel('lfC', LF.c, COURIERS().flatMap(c => c === 'Shiprocket' ? [['Shiprocket', 'Shiprocket (all)']].concat([...new Set(ROWS.filter(o => o.c === 'Shiprocket').map(o => o.sub))].sort().map(x => ['SR:' + x, '\u00a0\u00a0\u00a0' + x + ' · Shiprocket'])) : [[c, c]]), 'All couriers')}${sel('lfCo', LF.co, cos.map(c => [c, c]), 'All companies')}${sel('lfZ', LF.z, [['b','Bangalore'],['s','South'],['n','North'],['m','Metro (Shiprocket)'],['o','Outstation (Shiprocket)']], 'Zone: all')}${sel('lfMd', LF.md, [['s','STD'],['e','EXP']], 'Mode: all')}${sel('lfSt', LF.st, [['calc','Calculated'],['bill','From bill'],['sr','Shiprocket actual'],['srpin','SR pincode avg'],['srcity','SR city avg'],['manual','Typed'],['est','Estimate'],['trip','Trip split'],['miss','Not priced']], 'Source: all')}
    <input type="search" id="lfQ" placeholder="Search order ID, AWB, name, company…" value="${esc(LF.q)}" style="width:250px"><div style="flex:1"></div>
    <button class="btn" id="ledFreeze" title="Write the calculated prices into the Label Log, so later rate changes do not change them">Save calculated as final</button><button class="btn p" id="ledXl">&#11123; Ledger Excel</button></div>
   <table><tr><th>Date</th><th>Order ID</th><th>Company</th><th>Courier · mode</th><th>Pincode / zone</th><th>Box × qty</th><th class="n">Chg kg</th><th class="n">Freight</th><th class="n">Fuel + docket</th><th class="n">GST</th><th class="n">Total</th><th>Source</th><th>Status</th></tr>
@@ -389,7 +403,7 @@ function rLed(){
 function ledRow(o){
   const p = o.p, mt = (RATES.kg[o.c] && !p.miss) || (RATES.kg[o.c] && p.miss) ? ` <span class="tag t-${o.m}">${MN[o.m]}</span>` : '';
   const k = String(o.n);
-  let h = `<tr class="click" data-n="${k}"><td>${dLabel(o.ts)}</td><td><b>${esc(o.oid)}</b></td><td>${esc(o.client)}<small>${esc(o.name)}</small></td><td>${esc(o.c)}${mt}<small>${esc(o.awb || (o.c === 'Porter' || o.c === 'In-house' ? o.veh : '') || '')}</small></td><td>${esc(o.pin || '—')}<small>${esc(o.city || '')}${zoneLbl(o) ? ' · ' + zoneLbl(o) : ''}</small></td>
+  let h = `<tr class="click" data-n="${k}"><td>${dLabel(o.ts)}</td><td><b>${esc(o.oid)}</b></td><td>${esc(o.client)}<small>${esc(o.name)}</small></td><td>${esc(cLabel(o))}${mt}<small>${esc(o.awb || (o.c === 'Porter' || o.c === 'In-house' ? o.veh : '') || '')}</small></td><td>${esc(o.pin || '—')}<small>${esc(o.city || '')}${zoneLbl(o) ? ' · ' + zoneLbl(o) : ''}</small></td>
    <td>${o.boxes ? esc(boxTxt(o.boxes)) : '<span class="tag t-red">BOX MISSING</span>'}</td><td class="n">${p.kg ? p.kg : '—'}</td><td class="n">${p.fr != null ? R(p.fr) : '—'}</td><td class="n">${p.fu != null && (p.fu || p.dk) ? R(p.fu + p.dk) : '—'}</td><td class="n">${p.gst ? R(p.gst) : '—'}</td>
    <td class="n"><b>${p.miss ? '—' : R(p.tot)}</b></td><td>${p.miss ? `<span class="tag t-red">${esc(p.miss.toUpperCase())}</span>` : srcTag(p.src)}</td><td>${esc(o.ds || o.os || '')}</td></tr>`;
   if(LED_OPEN === k) h += `<tr class="det"><td colspan="13">${breakdown(o)}</td></tr>`;
@@ -636,7 +650,7 @@ function sheetFrom(rows, widths){
   return ws;
 }
 const xd = ts => { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); };
-function particulars(o){ return [o.oid, o.client, o.boxes ? boxTxt(o.boxes) : '', o.c === 'Shiprocket' ? ZN[o.z || 'o'] : (RATES.kg[o.c] ? ZN2[o.zk] + ' ' + MN[o.m] : '')].filter(Boolean).join(' · '); }
+function particulars(o){ return [o.oid, o.client, o.boxes ? boxTxt(o.boxes) : '', o.c === 'Shiprocket' ? (o.sub || '') + ' · ' + ZN[o.z || 'o'] : (RATES.kg[o.c] ? ZN2[o.zk] + ' ' + MN[o.m] : '')].filter(Boolean).join(' · '); }
 function exportLedger(mk){
   if(!window.XLSX){ alert('The Excel maker is still loading. Try again in a moment.'); return; }
   const inP = ts => !mk || mKey(ts) === mk, before = ts => mk && mKey(ts) < mk;
@@ -683,7 +697,7 @@ function exportLedger(mk){
   // full detail
   const det = [['Date','Order ID','Name','Company','Courier','Mode','AWB','Pincode','City','Zone','Boxes','No. of boxes','Vol. kg','Charged kg','Freight ₹','Fuel ₹','Docket ₹','GST ₹','Total ₹','Source','Not priced because','Status','Label Log row'].map(h => ({ v:h, s:XS.h }))];
   ROWS.filter(o => inP(o.ts)).sort((a, b) => a.ts - b.ts).forEach(o => { const p = o.p, r2 = x => x == null || x === '' ? '' : Math.round(x * 100) / 100;
-    det.push([xd(o.ts), o.oid, o.name, o.client, o.c, RATES.kg[o.c] ? MN[o.m] : '', o.awb, o.pin, o.city, zoneLbl(o), o.boxes ? boxTxt(o.boxes) : '', o.boxN, r2(p.vk), r2(p.kg), r2(p.fr), r2(p.fu), r2(p.dk), r2(p.gst), p.miss ? '' : r2(p.tot), p.miss ? '' : (SRC[p.src] || [p.src])[0], p.miss || '', o.ds || o.os || '', o.n]); });
+    det.push([xd(o.ts), o.oid, o.name, o.client, cLabel(o), RATES.kg[o.c] ? MN[o.m] : '', o.awb, o.pin, o.city, zoneLbl(o), o.boxes ? boxTxt(o.boxes) : '', o.boxN, r2(p.vk), r2(p.kg), r2(p.fr), r2(p.fu), r2(p.dk), r2(p.gst), p.miss ? '' : r2(p.tot), p.miss ? '' : (SRC[p.src] || [p.src])[0], p.miss || '', o.ds || o.os || '', o.n]); });
   XLSX.utils.book_append_sheet(wb, sheetFrom(det, [11, 16, 20, 24, 16, 6, 16, 9, 14, 11, 26, 8, 9, 9, 11, 9, 9, 10, 11, 11, 18, 14, 8]), 'All dispatches');
   XLSX.writeFile(wb, `BoxUp Accounts - Courier Ledger - ${period}.xlsx`);
 }
